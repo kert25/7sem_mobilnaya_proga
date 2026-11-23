@@ -9,17 +9,9 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import org.json.JSONArray
+import org.json.JSONObject
 
-/**
- * Экран приложения «Блокнот».
- *
- * Все листы заметок обслуживает одно Activity: номер текущего листа хранится
- * в поле [sheetNumber], фон листа берётся из массива [SHEET_COLORS]. Текст
- * заметки и размер шрифта каждого листа сохраняются в SharedPreferences,
- * поэтому заметки не теряются ни при перелистывании, ни после перезапуска
- * приложения. Размер шрифта меняется кнопками «A−» и «A+» (задание для
- * самостоятельной работы).
- */
 class MainActivity : Activity() {
 
     private lateinit var sheet: LinearLayout
@@ -31,11 +23,9 @@ class MainActivity : Activity() {
     private lateinit var fontIncrease: Button
 
     private lateinit var prefs: SharedPreferences
+    private lateinit var notes: JSONArray
 
-    /** Номер текущего листа заметки. */
     private var sheetNumber = 0
-
-    /** Текущий размер шрифта заметки в sp. */
     private var fontSizeSp = DEFAULT_FONT_SP
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,8 +34,8 @@ class MainActivity : Activity() {
         bindViews()
 
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        sheetNumber = prefs.getInt(KEY_SHEET, 0)
-            .coerceIn(0, SHEET_COLORS.size - 1)
+        notes = loadNotes()
+        sheetNumber = prefs.getInt(KEY_SHEET, 0).coerceIn(0, notes.length() - 1)
         showSheet()
 
         next.setOnClickListener { openNextSheet() }
@@ -55,15 +45,12 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        // Фон листа применяется при каждом выходе Activity на первый план:
-        // при перелистывании Activity не пересоздаётся, поэтому цвет нужно
-        // выставлять заново.
         sheet.setBackgroundColor(getColor(SHEET_COLORS[sheetNumber]))
     }
 
     override fun onPause() {
         super.onPause()
-        saveCurrentNote()
+        saveNote()
     }
 
     private fun bindViews() {
@@ -76,78 +63,78 @@ class MainActivity : Activity() {
         fontIncrease = findViewById(R.id.fontIncrease)
     }
 
-    /** Показывает лист: фон, номер, заметку и размер шрифта. */
+    private fun loadNotes(): JSONArray {
+        val stored = prefs.getString(KEY_NOTES, null)?.let {
+            try {
+                JSONArray(it)
+            } catch (e: Exception) {
+                null
+            }
+        }
+        return JSONArray().apply {
+            for (index in SHEET_COLORS.indices) {
+                put(
+                    stored?.optJSONObject(index)
+                        ?: JSONObject().put(FIELD_TEXT, "").put(FIELD_FONT, DEFAULT_FONT_SP)
+                )
+            }
+        }
+    }
+
     private fun showSheet() {
+        val note = notes.getJSONObject(sheetNumber)
         sheet.setBackgroundColor(getColor(SHEET_COLORS[sheetNumber]))
-        sheetLabel.text = getString(
-            R.string.sheet_counter, sheetNumber + 1, SHEET_COLORS.size,
-        )
-        text.setText(prefs.getString(KEY_NOTE + sheetNumber, "").orEmpty())
-        val saved = prefs.getInt(KEY_FONT + sheetNumber, DEFAULT_FONT_SP)
-        fontSizeSp = saved.coerceIn(MIN_FONT_SP, MAX_FONT_SP)
+        sheetLabel.text = getString(R.string.sheet_counter, sheetNumber + 1, notes.length())
+        text.setText(note.optString(FIELD_TEXT, ""))
+        fontSizeSp = note.optInt(FIELD_FONT, DEFAULT_FONT_SP).coerceIn(MIN_FONT_SP, MAX_FONT_SP)
         applyFontSize()
     }
 
-    /** Записывает заметку текущего листа в SharedPreferences. */
-    private fun saveCurrentNote() {
-        val note = text.text.toString()
-        prefs.edit().putString(KEY_NOTE + sheetNumber, note).apply()
+    private fun saveNote() {
+        notes.getJSONObject(sheetNumber)
+            .put(FIELD_TEXT, text.text.toString())
+            .put(FIELD_FONT, fontSizeSp)
+        prefs.edit().putString(KEY_NOTES, notes.toString()).apply()
     }
 
-    /** Сохраняет текущую заметку и открывает следующий лист по кругу. */
     private fun openNextSheet() {
-        saveCurrentNote()
-        sheetNumber = (sheetNumber + 1) % SHEET_COLORS.size
+        saveNote()
+        sheetNumber = (sheetNumber + 1) % notes.length()
         prefs.edit().putInt(KEY_SHEET, sheetNumber).apply()
         showSheet()
     }
 
-    /** Меняет размер шрифта заметки и сохраняет его для текущего листа. */
     private fun changeFontSize(delta: Int) {
         val updated = (fontSizeSp + delta).coerceIn(MIN_FONT_SP, MAX_FONT_SP)
         if (updated == fontSizeSp) {
-            val messageRes = if (delta < 0) {
-                R.string.font_minimum
-            } else {
-                R.string.font_maximum
-            }
-            val message = getString(messageRes, fontSizeSp)
-            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            val messageRes = if (delta < 0) R.string.font_minimum else R.string.font_maximum
+            Toast.makeText(this, getString(messageRes, fontSizeSp), Toast.LENGTH_SHORT).show()
             return
         }
         fontSizeSp = updated
         applyFontSize()
-        prefs.edit().putInt(KEY_FONT + sheetNumber, fontSizeSp).apply()
+        saveNote()
     }
 
-    /** Применяет размер шрифта к полю заметки и к подписи со значением. */
     private fun applyFontSize() {
         text.textSize = fontSizeSp.toFloat()
         fontValue.text = getString(R.string.font_value, fontSizeSp)
     }
 
     companion object {
-        /** Имя файла настроек, в котором хранятся заметки. */
         private const val PREFS_NAME = "notepad"
 
-        /** Ключ с номером последнего открытого листа. */
+        private const val KEY_NOTES = "notes"
         private const val KEY_SHEET = "sheetNumber"
 
-        /** Ключ заметки листа: к префиксу дописывается номер листа. */
-        private const val KEY_NOTE = "note"
-
-        /** Ключ размера шрифта листа: к префиксу дописывается номер. */
-        private const val KEY_FONT = "font"
+        private const val FIELD_TEXT = "text"
+        private const val FIELD_FONT = "font"
 
         private const val DEFAULT_FONT_SP = 16
         private const val MIN_FONT_SP = 12
         private const val MAX_FONT_SP = 32
         private const val FONT_STEP_SP = 4
 
-        /**
-         * Фоны листов заметок. Длина массива задаёт количество листов:
-         * чтобы добавить лист, достаточно дописать сюда ещё один цвет.
-         */
         private val SHEET_COLORS = intArrayOf(
             R.color.sheet_1, R.color.sheet_2, R.color.sheet_3,
             R.color.sheet_4, R.color.sheet_5, R.color.sheet_6,
