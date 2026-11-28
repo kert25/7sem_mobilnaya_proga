@@ -21,7 +21,9 @@
 
 --context — JSON с данными титульного листа; обязателен, если строится титульник.
     Обязательные поля: university (список строк шапки титульника по порядку),
-    discipline, student, group, teacher, teacher_title, city, year.
+    discipline, student, group, teacher, city, year.
+    teacher_title необязателен: если образец вуза не печатает должность и звание
+    принимающего, поле можно не заполнять — строка «Принял» останется с фамилией.
     Необязательные поля переопределяют типовые формулировки титульника:
     performed_prefix ("Выполнил: ст. гр.  "), accepted_prefix ("Принял: "),
     report_label ("ЛАБОРАТОРНАЯ РАБОТА №%d"), discipline_label ("по дисциплине"),
@@ -30,11 +32,12 @@
     они просто игнорируются тут.
 --no-title — без титульного листа и шапки (для служебных документов, напр. text.docx).
 
-Синхронизация с скиллом lab-works: этот скрипт существует в двух копиях —
-в проекте (_tools/) и в скилле (scripts/). Общие улучшения (багфиксы, формат
-content.json — всё, что не привязано к вузу) копируются в копию скилла;
-вуз-специфичная адаптация title_page() под образец вуза остаётся ТОЛЬКО
-в копии проекта (_tools/), в скилл не копируется.
+Синхронизация с проектом: `scripts/make_docx.py` в папке скилла — канон, а
+`_tools/make_docx.py` в проекте — генерируемая копия (её обновляет действие
+`sync-builder`, правки вносятся в канон). Различия вузов выражаются данными
+`_context.json` (university, report_label, discipline_label, theme_label,
+performed_prefix, accepted_prefix, student_title, teacher_title, city, year),
+а не правкой title_page(): структура титульника у проверенных вузов одна.
 
 content.json — список элементов:
     {"h":  "Заголовок раздела"}               — полужирный Times New Roman 14 pt, красная строка 1,25 см, интервал 1.5
@@ -47,15 +50,22 @@ content.json — список элементов:
     {"img": "путь.png", "caption": "Подпись"}  — рисунок по центру + подпись 12 pt;
                                                   номер «Рисунок N — ...» ставится автоматически,
                                                   если подпись не начинается с «Рисунок N»
+    "key": "ключ"                              — необязательный ключ блока img, table и formula:
+                                                  на него ссылаются {E:ключ}, {T:ключ} и {F:ключ}
+                                                  в любом тексте отчёта (абзацы, заголовки,
+                                                  списки, ячейки, подписи)
     {"table": {"rows": [[...]], "widths": [dxa...], "header": true, "caption": "..."}}
                                                — таблица 12 pt; подпись «Таблица N — ...»
                                                   помещается над таблицей. Ячейка — строка
                                                   или {"text": "...", "colspan": 2, "rowspan": 2};
-                                                  widths задаются по колонкам сетки
+                                                  widths задаются по колонкам сетки, а без них
+                                                  колонки подбираются по содержимому
     {"formula": "\\frac{a}{b}", "numbered": true}
                                                — формула OMML по центру, номер (N) справа;
                                                  поддержаны ^, _, \\frac{}, \\sqrt{}, греческие
                                                  буквы и математические символы
+    {"formula": {"tex": "x^2", "key": "f_1"}}  — то же со ссылкой {F:f_1}: ключ живёт
+                                                 в объекте формулы
     {"h2": "Подраздел"}                        — заголовок второго уровня (Heading2)
     {"ul": ["пункт", ...]} / {"ol": [...]}     — маркированный или нумерованный список
     {"link": "https://...", "text": "..."}     — внешняя гиперссылка
@@ -63,6 +73,17 @@ content.json — список элементов:
 Относительные пути в content.json разрешаются от каталога самого content.json.
 """
 import sys, os, json, re, struct, zipfile, argparse
+from collections import namedtuple
+from pathlib import Path
+
+# Каталог скрипта — в path явно: модуль импортируют и как `make_docx` (runner,
+# тесты), и как `_tools/make_docx.py` из проекта, где рядом лежит копия таблиц.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import report_tables
+from report_tables import layout, normalize_cells, soft_wrap, text_width_twips
+
+fit_table_widths = report_tables.fit
 
 if sys.platform == "win32":
     if hasattr(sys.stdout, "reconfigure"):
@@ -79,6 +100,20 @@ PIC = "http://schemas.openxmlformats.org/drawingml/2006/picture"
 TNR = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>'
 COURIER = '<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/>'
 TABLE_WIDTH = 9355
+
+# Полоса набора A4 с полями 30/15/20/20 мм: полезная ширина 16,5 см, высота 22,5 см.
+PAGE_TEXT_WIDTH_CM = 16.5
+PAGE_TEXT_HEIGHT_CM = 22.5
+IMAGE_DPI = 96.0
+# PNG снимается при devicePixelRatio 2 (см. references/report-format.md), поэтому
+# экранная ширина кадра вдвое меньше пиксельной; печать сравнивается с ней.
+IMAGE_DEVICE_SCALE = 2.0
+# Ниже этого отношения подписи на схеме печатаются мельче 6 pt — нечитаемо.
+MIN_IMAGE_SCALE = 0.66
+EMU_PER_CM = 360000
+
+ImageFit = namedtuple("ImageFit",
+                      "width_cm height_cm reason scale limit_width_cm limit_height_cm")
 
 def esc(s):
     """Escape XML and drop control characters that make Word reject the file."""
@@ -138,8 +173,11 @@ def para(runs, jc=None, spacing=True, ind=None, first_line=None,
     return "<w:p>%s%s</w:p>" % ("".join(ppr), body)
 
 # Обязательные поля файла контекста для титульного листа.
+# teacher_title необязателен: в образцах титульников многих вузов должность и
+# звание принимающего не печатаются, и требовать их значило заставлять агента
+# выдумывать значение или подменять его символом-пустышкой.
 TITLE_FIELDS = ("university", "discipline", "student", "group",
-                "teacher", "teacher_title", "city", "year")
+                "teacher", "city", "year")
 
 def load_context(path):
     """Читает файл контекста и проверяет обязательные поля титульного листа."""
@@ -174,13 +212,17 @@ def title_page(num, theme, ctx):
     """Титульный лист — типовой для вузов РФ, все данные из ctx.
 
     Обязательные поля — TITLE_FIELDS. Необязательные поля (performed_prefix,
-    accepted_prefix, report_label, discipline_label, theme_label) переопределяют
-    типовые формулировки без правки кода. Если титульник вуза отличается
-    структурой принципиально — адаптируйте эту функцию под образец вуза
-    (адаптация остаётся в копии проекта, в скилл не копируется).
+    accepted_prefix, report_label, discipline_label, theme_label, teacher_title)
+    переопределяют типовые формулировки без правки кода. `teacher_title` можно не
+    заполнять: если образец вуза не печатает должность и звание принимающего,
+    строка «Принял» останется с одной фамилией. Структура титульника у
+    проверенных вузов одна, различаются только строки, поэтому вуз настраивается
+    данными `_context.json`, а эта функция не правится: `_tools/make_docx.py` —
+    копия канона, `sync-builder` её перезаписывает.
     Ширины строк «Выполнил»/«Принял»: имя прижимается к правому краю."""
     done_left = ctx.get("performed_prefix", "Выполнил: ст. гр.  ") + ctx["group"]
-    took_left = ctx.get("accepted_prefix", "Принял: ") + ctx["teacher_title"]
+    took_left = (ctx.get("accepted_prefix", "Принял: ")
+                 + (ctx.get("teacher_title") or "")).rstrip()
     p = []
     for line in ctx["university"]:                                   # шапка вуза
         p.append(para(run(line), jc="center"))
@@ -271,19 +313,81 @@ def code_block(code, shaded=False):
         for index, line in enumerate(lines)
     )
 
+def fit_image_size(width_px, height_px, width_cm=None):
+    """Печатный размер рисунка на полосе набора A4.
+
+    width_px × height_px — пиксели PNG, width_cm — необязательный предел ширины
+    из content.json. Возвращает ImageFit:
+
+    - width_cm, height_cm — печатный размер: ширина не больше полосы 16,5 см
+      (или width_cm, если он меньше), высота не больше 22,5 см;
+    - reason — чем размер ограничен: None (вписался как есть), "width" (ужат по
+      ширине полосы), "manual" (ужат по width_cm), "height" (ужат по высоте:
+      кадр выше листа, его нужно переснять областью);
+    - scale — печатная ширина к экранной: PNG снят при 2×, то есть его экранная
+      ширина вдвое меньше пиксельной; scale < MIN_IMAGE_SCALE значит, что
+      подписи на схеме напечатаются мельче 6 pt;
+    - limit_width_cm, limit_height_cm — размер до ограничения по высоте: это те
+      числа, которыми сообщение объясняет обрезку (1280×3451 при 16,5 см ширины
+      занял бы 44,5 см). Для остальных случаев совпадают с width_cm/height_cm.
+
+    Одни и те же числа используют сборщик (image_xml) и проверка доказательства
+    (lab_runner.check_screenshot), поэтому DOCX и гейт не расходятся.
+    """
+    if (not isinstance(width_px, int) or not isinstance(height_px, int)
+            or isinstance(width_px, bool) or isinstance(height_px, bool)
+            or width_px < 1 or height_px < 1):
+        raise ValueError("размер PNG должен быть целым и положительным: %r×%r"
+                         % (width_px, height_px))
+    if width_cm is not None:
+        if (isinstance(width_cm, bool) or not isinstance(width_cm, (int, float))
+                or width_cm <= 0):
+            raise ValueError("width_cm должен быть положительным числом: %r" % (width_cm,))
+        width_cm = float(width_cm)
+    natural_w = width_px / IMAGE_DPI * 2.54
+    limit = PAGE_TEXT_WIDTH_CM
+    reason = "width" if natural_w > limit else None
+    if width_cm is not None and width_cm < limit:
+        limit = width_cm
+        reason = "manual"
+    printed_w = min(natural_w, limit)
+    height_at_limit = printed_w * height_px / width_px
+    printed_h = height_at_limit
+    if printed_h > PAGE_TEXT_HEIGHT_CM:
+        printed_h = PAGE_TEXT_HEIGHT_CM
+        printed_w = printed_h * width_px / height_px
+        reason = "height"
+    screen_w = width_px / IMAGE_DEVICE_SCALE / IMAGE_DPI * 2.54
+    return ImageFit(printed_w, printed_h, reason, printed_w / screen_w,
+                    height_at_limit * width_px / height_px, height_at_limit)
+
+
 def image_xml(png_path, rid, img_id, width_cm=None):
-    """Рисунок по центру + подпись. Возвращает (XML, данные PNG)."""
+    """Рисунок по центру + подпись. Возвращает (XML, данные PNG).
+
+    Размер считает fit_image_size(): ширина ≤ 16,5 см, высота ≤ 22,5 см. Кадр
+    выше листа и слишком мелкий масштаб дают предупреждение с числами — те же
+    числа проверяет quality-gate (lab_runner.check_screenshot).
+    """
     with open(png_path, "rb") as f:
         data = f.read()
     if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
         raise ValueError("рисунок должен быть корректным PNG: %s" % png_path)
     wpx, hpx = struct.unpack(">II", data[16:24])
-    # ширина рисунка: 16,5 см по умолчанию либо явно заданная в content.json
-    maxw = int((width_cm if width_cm else 16.5) / 2.54 * 96)
-    if wpx > maxw:
-        hpx = int(hpx * maxw / wpx)
-        wpx = maxw
-    emu_w, emu_h = wpx * 9525, hpx * 9525
+    fit = fit_image_size(wpx, hpx, width_cm)
+    if fit.reason == "height":
+        print("WARNING: рисунок %s (%d×%d px): при ширине %.1f см высота %.1f см — "
+              "больше полосы 22,5 см; высота ограничена 22,5 см, ширина стала "
+              "%.1f см. Снимите окно или область, а не всю страницу"
+              % (png_path, wpx, hpx, fit.limit_width_cm, fit.limit_height_cm,
+                 fit.width_cm))
+    elif fit.scale < MIN_IMAGE_SCALE:
+        print("WARNING: рисунок %s сжимается до %d%% экранного размера "
+              "(печать %.1f см): подписи на схеме будут мельче 6 pt, "
+              "перерисуйте её компактнее"
+              % (png_path, round(fit.scale * 100), fit.width_cm))
+    emu_w = int(round(fit.width_cm * EMU_PER_CM))
+    emu_h = int(round(fit.height_cm * EMU_PER_CM))
     drawing = (
         '<w:r><w:drawing><wp:inline xmlns:wp="%(wp)s" distT="0" distB="0" distL="0" distR="0">'
         '<wp:extent cx="%(w)d" cy="%(h)d"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'
@@ -301,67 +405,22 @@ def image_xml(png_path, rid, img_id, width_cm=None):
 
 
 def _normalize_table_cells(row, row_number):
-    """Turn a row of strings/dicts into cell descriptors with span defaults."""
-    cells = []
-    for value in row:
-        if isinstance(value, dict):
-            text_value = value.get("text", "")
-            colspan = value.get("colspan", 1)
-            rowspan = value.get("rowspan", 1)
-        else:
-            text_value = value
-            colspan = rowspan = 1
-        if not isinstance(colspan, int) or isinstance(colspan, bool) or colspan < 1:
-            raise ValueError("table: colspan должен быть целым числом >= 1 (строка %d)" % row_number)
-        if not isinstance(rowspan, int) or isinstance(rowspan, bool) or rowspan < 1:
-            raise ValueError("table: rowspan должен быть целым числом >= 1 (строка %d)" % row_number)
-        cells.append({"text": text_value, "colspan": colspan, "rowspan": rowspan})
-    return cells
+    """Оставить прежнее имя: реализация переехала в `report_tables`."""
+    return normalize_cells(row, row_number)
 
 
 def _layout_table(rows):
-    """Place cells on a grid, honouring colspan/rowspan.
-
-    Returns (grid_width, starts, occupied), where starts[row][column] is the
-    cell that begins there and occupied[row][column] marks every covered slot
-    (including vertical-merge continuations).
-    """
-    height = len(rows)
-    occupied = [dict() for _ in range(height)]
-    starts = [dict() for _ in range(height)]
-    width = 0
-    for row_index, row in enumerate(rows):
-        column = 0
-        for cell in row:
-            while occupied[row_index].get(column):
-                column += 1
-            if cell["rowspan"] > height - row_index:
-                raise ValueError("table: rowspan выходит за пределы таблицы (строка %d)" % (row_index + 1))
-            for offset_row in range(cell["rowspan"]):
-                for offset_column in range(cell["colspan"]):
-                    target_column = column + offset_column
-                    if occupied[row_index + offset_row].get(target_column):
-                        raise ValueError(
-                            "table: объединённые ячейки пересекаются (строка %d)" % (row_index + 1)
-                        )
-                    occupied[row_index + offset_row][target_column] = True
-            starts[row_index][column] = cell
-            column += cell["colspan"]
-            width = max(width, column)
-    for row_index in range(height):
-        for column in range(width):
-            if not occupied[row_index].get(column):
-                raise ValueError(
-                    "table: строка %d не заполняет всю ширину таблицы (проверьте colspan/rowspan)"
-                    % (row_index + 1)
-                )
-    return width, starts, occupied
+    """Оставить прежнее имя: реализация переехала в `report_tables`."""
+    return layout(rows)
 
 
-def table_xml(spec):
+def table_xml(spec, resolve=None, warn=True):
     """Return OOXML for {rows, widths?, header?, caption?} with cell spans.
 
     A cell is either a string or {"text": ..., "colspan": N, "rowspan": M}.
+    `resolve` подставляет номера вместо ссылок {T:ключ} в тексте ячеек, `warn`
+    печатает предупреждения автоширин (preflight их не печатает: там важны
+    только ошибки).
     """
     rows_spec = spec.get("rows")
     if not isinstance(rows_spec, list) or not rows_spec or not all(isinstance(row, list) for row in rows_spec):
@@ -369,33 +428,56 @@ def table_xml(spec):
     if not any(rows_spec):
         raise ValueError("table.rows не может состоять только из пустых строк")
     rows = [_normalize_table_cells(row, index + 1) for index, row in enumerate(rows_spec)]
+    if resolve is not None:
+        for row in rows:
+            for cell in row:
+                cell["text"] = resolve(str(cell["text"]))
     width, starts, _occupied = _layout_table(rows)
 
     widths = spec.get("widths")
     if widths is None:
-        widths = [TABLE_WIDTH // width] * width
-        widths[-1] += TABLE_WIDTH - sum(widths)
+        # Ширины по содержимому: длинные идентификаторы не распирают колонку,
+        # а неразрывные обозначения получают нужную им ширину. Шапка жирная —
+        # её меряем с надбавкой, иначе последняя буква заголовка уезжает на
+        # вторую строку.
+        bold_rows = {0} if spec.get("header", True) else ()
+        fitted = fit_table_widths(rows, TABLE_WIDTH, bold_rows)
+        widths = fitted.widths
+        if warn:
+            for message in fitted.warnings:
+                print("WARNING: %s" % message)
     if (not isinstance(widths, list) or len(widths) != width or
             any(not isinstance(value, int) or isinstance(value, bool) or value <= 0 for value in widths)):
         raise ValueError("table.widths должен содержать положительную ширину для каждой из %d колонок" % width)
     if sum(widths) > TABLE_WIDTH:
         raise ValueError("сумма table.widths не должна превышать %d dxa" % TABLE_WIDTH)
     header = spec.get("header", True)
-    borders = ('<w:tblBorders><w:top w:val="single" w:sz="4" w:color="auto"/>'
-               '<w:left w:val="single" w:sz="4" w:color="auto"/>'
-               '<w:bottom w:val="single" w:sz="4" w:color="auto"/>'
-               '<w:right w:val="single" w:sz="4" w:color="auto"/>'
-               '<w:insideH w:val="single" w:sz="4" w:color="auto"/>'
-               '<w:insideV w:val="single" w:sz="4" w:color="auto"/></w:tblBorders>')
+    # Рамка таблицы: все шесть линий одной толщины, 0,75 pt (sz=6).
+    # 0,5 pt на залитой шапке на печати и на экране читается как отсутствующая
+    # линия, а разная толщина контура и внутренних линий даёт «жирные» бока при
+    # тонкой верхней границе. Одинаковая толщина убирает оба эффекта.
+    borders = ('<w:tblBorders>'
+               '<w:top w:val="single" w:sz="6" w:color="auto"/>'
+               '<w:left w:val="single" w:sz="6" w:color="auto"/>'
+               '<w:bottom w:val="single" w:sz="6" w:color="auto"/>'
+               '<w:right w:val="single" w:sz="6" w:color="auto"/>'
+               '<w:insideH w:val="single" w:sz="6" w:color="auto"/>'
+               '<w:insideV w:val="single" w:sz="6" w:color="auto"/>'
+               '</w:tblBorders>')
     # Фиксированная разметка колонок: без tblLayout=fixed Word пересчитывает
     # ширины по содержимому и длинные слова выходят за границы ячеек.
     cell_margins = ('<w:tblCellMar>'
                     '<w:top w:w="40" w:type="dxa"/><w:left w:w="108" w:type="dxa"/>'
                     '<w:bottom w:w="40" w:type="dxa"/><w:right w:w="108" w:type="dxa"/>'
                     '</w:tblCellMar>')
-    out = ['<w:tbl><w:tblPr><w:tblW w:w="%d" w:type="dxa"/>'
-           '<w:tblLayout w:type="fixed"/>%s%s</w:tblPr>' %
-           (sum(widths), borders, cell_margins)]
+    # Порядок детей w:tblPr — по схеме CT_TblPr: tblW, tblBorders, tblLayout,
+    # tblCellMar, tblLook. Word терпит перестановку, остальные просмотрщики нет;
+    # tblLook снимает с таблицы стилевые полосы, которые Word иначе дорисовывает.
+    out = ['<w:tbl><w:tblPr><w:tblW w:w="%d" w:type="dxa"/>%s'
+           '<w:tblLayout w:type="fixed"/>%s'
+           '<w:tblLook w:val="0000" w:firstRow="0" w:lastRow="0" w:firstColumn="0" '
+           'w:lastColumn="0" w:noHBand="0" w:noVBand="0"/>'
+           '</w:tblPr>' % (sum(widths), borders, cell_margins)]
     out.append('<w:tblGrid>%s</w:tblGrid>' % ''.join(
         '<w:gridCol w:w="%d"/>' % value for value in widths))
     for row_index in range(len(rows)):
@@ -417,11 +499,14 @@ def table_xml(spec):
             if cell["rowspan"] > 1:
                 properties.append('<w:vMerge w:val="restart"/>')
             if header and row_index == 0:
+                # Головка таблицы: те же границы, что у всех, плюс заливка и
+                # полужирное начертание.
                 properties.append('<w:shd w:val="clear" w:fill="D9EAD3"/>')
             paragraphs = []
             for line in str(cell["text"]).split("\n"):
                 paragraphs.append(para(
-                    run(line if line else " ", sz=24, b=bool(header and row_index == 0)),
+                    run(soft_wrap(line) if line else " ", sz=24,
+                        b=bool(header and row_index == 0)),
                     jc="left", first_line=None, spacing_before=40, spacing_after=40, line=240,
                     keep_next=bool(header and row_index == 0),
                 ))
@@ -444,6 +529,7 @@ CONTENT_TYPES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
 <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
 <Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>
+<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>
 </Types>"""
 
 RELS = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -504,18 +590,352 @@ def header_part(text):
         W, para(run(text, sz=20, b=True, i=True), jc="right", first_line=None,
                 spacing_before=0, spacing_after=0, line=240))
 
-def validate_content(content, num, theme, title):
-    """Validate report content and prevent a duplicate automatic report header."""
-    if not isinstance(content, list):
-        raise ValueError("content must be a JSON list")
-    if not all(isinstance(item, dict) for item in content):
-        raise ValueError("each content item must be a JSON object")
-    if not title or len(content) < 2:
+# --- Ссылки на формулы, рисунки и таблицы ---------------------------------
+# Плейсхолдер {F:ключ} разворачивается в номер формулы, {T:ключ} — таблицы,
+# {E:ключ} — рисунка. Номер берётся из той же карты, что и подпись, поэтому
+# вставка формулы в середину отчёта перенумеровывает и подписи, и ссылки.
+NUMBER_KINDS = {"F": "formula", "T": "table", "E": "figure"}
+PLACEHOLDER = re.compile(r"\{(?P<code>[FTE]):(?P<key>[^{}\s]*)\}")
+KEY_PATTERN = re.compile(r"^[A-Za-z0-9_.\-]+$")
+Numbering = namedtuple("Numbering", "by_index keys problems")
+
+CONTENT_KINDS = ("h", "h2", "p", "code", "codefile", "table", "ul", "ol",
+                 "link", "formula", "img", "pb")
+OPTIONAL_FIELDS = {"caption": ("img", "table"), "width_cm": ("img",),
+                   "shaded": ("code", "codefile"), "numbered": ("formula",),
+                   "key": ("formula", "img", "table")}
+
+
+def block_key(item, kind):
+    """Ключ блока: поле `key` рядом с типом или внутри объекта формулы."""
+    value = item.get(kind)
+    if isinstance(value, dict) and "key" in value:
+        return value.get("key")
+    return item.get("key")
+
+
+def numbering(content):
+    """Первый проход: номера блоков и карта «ключ → номер».
+
+    Счётчики формул, таблиц и рисунков независимы и растут в порядке блоков —
+    так же, как их нумерует сборка. Номер ненумерованной формулы (`"numbered":
+    false`) остаётся `None`: ссылаться на неё нечем.
+    """
+    counters = {"formula": 0, "table": 0, "figure": 0}
+    counter_of = {"formula": "formula", "table": "table", "img": "figure"}
+    by_index = {}
+    keys = {"formula": {}, "table": {}, "figure": {}}
+    owners = {}
+    problems = []
+
+    for index, item in enumerate(content):
+        if not isinstance(item, dict):
+            continue
+        kind = None
+        for candidate in ("formula", "table", "img"):
+            if candidate in item:
+                kind = candidate
+                break
+        if kind is None:
+            continue
+        counter = counter_of[kind]
+        number = None
+        if kind == "formula":
+            value = item[kind]
+            numbered = (value.get("numbered", item.get("numbered", True))
+                        if isinstance(value, dict) else item.get("numbered", True))
+            if numbered is not False:
+                counters[counter] += 1
+                number = counters[counter]
+        else:
+            counters[counter] += 1
+            number = counters[counter]
+        by_index[index] = {"kind": kind, "number": number}
+
+        key = block_key(item, kind)
+        if key is None:
+            continue
+        if not isinstance(key, str) or not key.strip():
+            problems.append((index, "ключ должен быть непустой строкой"))
+        elif not KEY_PATTERN.match(key.strip()):
+            problems.append((index, "ключ %r: допустимы буквы, цифры, «_», «-» и «.»" % key))
+        elif number is None:
+            problems.append((index, "ключ %r у ненумерованной формулы: на неё нельзя "
+                                    "сослаться {F:%s}; уберите numbered: false или ключ"
+                             % (key, key)))
+        elif key in owners:
+            problems.append((index, "ключ %r уже объявлен в блоке %d" % (key, owners[key] + 1)))
+        else:
+            owners[key] = index
+            keys[counter][key] = number
+    return Numbering(by_index, keys, problems)
+
+
+def references(text, keys):
+    """Подставить номера вместо `{F:ключ}`, `{T:ключ}` и `{E:ключ}`."""
+    def replace(match):
+        code = match.group("code")
+        key = match.group("key")
+        table = keys[NUMBER_KINDS[code]]
+        if not key:
+            raise ValueError("ссылка {%s:} без ключа: укажите ключ блока" % code)
+        if key not in table:
+            raise ValueError("ссылка {%s:%s} не найдена: такого ключа нет ни в одном блоке"
+                             % (code, key))
+        return str(table[key])
+    return PLACEHOLDER.sub(replace, str(text))
+
+
+def text_values(item):
+    """Пары (поле, текст), где допустимы ссылки: абзацы, заголовки, списки, ячейки, подписи."""
+    if not isinstance(item, dict):
         return
-    automatic_title = "Лабораторная работа №%d" % num
-    automatic_theme = "по теме «%s»" % theme
-    if content[0].get("h") == automatic_title and content[1].get("h") in (theme, automatic_theme):
-        raise ValueError("content starts with a duplicate automatic report header; start with a substantive section")
+    for field in ("h", "h2", "p"):
+        value = item.get(field)
+        if isinstance(value, str):
+            yield field, value
+    for field in ("ul", "ol"):
+        value = item.get(field)
+        if isinstance(value, list):
+            for entry in value:
+                if isinstance(entry, str):
+                    yield field, entry
+    if isinstance(item.get("caption"), str):
+        yield "caption", item["caption"]
+    table = item.get("table")
+    if isinstance(table, dict):
+        if isinstance(table.get("caption"), str):
+            yield "table.caption", table["caption"]
+        if isinstance(table.get("rows"), list):
+            for row in table["rows"]:
+                if not isinstance(row, list):
+                    continue
+                for cell in row:
+                    if isinstance(cell, str):
+                        yield "table.rows", cell
+                    elif isinstance(cell, dict) and isinstance(cell.get("text"), str):
+                        yield "table.rows", cell["text"]
+
+
+def caption_number_problem(index, caption, pattern, expected, label):
+    """Ручной номер подписи должен совпадать с вычисленным (счётчик один)."""
+    match = pattern.match(str(caption))
+    if not match:
+        return None
+    actual = int(re.search(r"\d+", match.group(0)).group(0))
+    if actual == expected:
+        return None
+    return (index, "подпись «%s %d …»: ручной номер не совпадает с вычисленным (%d) — "
+                   "нумерация сквозная, номер ставит сборщик; уберите номер из подписи"
+            % (label, actual, expected))
+
+
+def reference_problems(content, numbers):
+    """Все проблемы ссылок и подписей: ключи, неразрешённые плейсхолдеры, ручные номера."""
+    found = list(numbers.problems)
+    for index, item in enumerate(content):
+        for field, text in text_values(item):
+            for match in PLACEHOLDER.finditer(text):
+                code, key = match.group("code"), match.group("key")
+                if key and key in numbers.keys[NUMBER_KINDS[code]]:
+                    continue
+                if not key:
+                    found.append((index, "поле %s: ссылка {%s:} без ключа — укажите ключ блока"
+                                          % (field, code)))
+                else:
+                    found.append((index, "поле %s: ссылка {%s:%s} не найдена — такого ключа нет "
+                                         "ни в одном блоке; проверьте опечатку или добавьте key"
+                                         % (field, code, key)))
+    for index, item in enumerate(content):
+        info = numbers.by_index.get(index)
+        if not info or info["number"] is None:
+            continue
+        if "img" in item and isinstance(item.get("caption"), str):
+            message = caption_number_problem(index, item["caption"], FIGURE_CAPTION,
+                                             info["number"], "Рисунок")
+        elif "table" in item and isinstance(item.get("table"), dict):
+            caption = item["table"].get("caption")
+            message = (caption_number_problem(index, caption, TABLE_CAPTION,
+                                              info["number"], "Таблица")
+                       if isinstance(caption, str) else None)
+        else:
+            message = None
+        if message:
+            found.append(message)
+    found.sort(key=lambda pair: pair[0])
+    return ["блок %d: %s" % (index + 1, message) for index, message in found]
+
+
+
+def _is_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _png_dimensions(path):
+    with open(path, "rb") as stream:
+        head = stream.read(24)
+    if len(head) < 24 or head[:8] != b"\x89PNG\r\n\x1a\n" or head[12:16] != b"IHDR":
+        return None
+    return struct.unpack(">II", head[16:24])
+
+
+def content_problems(content, workdir=".", num=None, theme=None, title=True):
+    """Collect every content.json problem at once: block number, field and reason.
+
+    Сборка отчёта раньше падала на первой же ошибке, и каждая правка требовала
+    нового прогона. Preflight возвращает список всех проблем, чтобы их можно было
+    исправить за один заход; `build()` и `--validate` используют его же.
+    Геометрия `img` проверяется через fit_image_size(): кадр выше листа — ошибка,
+    потому что отчёт обрежет его молча.
+    """
+    def problem(index, message):
+        return "блок %d: %s" % (index + 1, message)
+
+    def resolve(value):
+        path = Path(str(value))
+        return path if path.is_absolute() else Path(workdir) / path
+
+    problems = []
+    if not isinstance(content, list):
+        return ["content.json: ожидается JSON-массив блоков, получено %s"
+                % type(content).__name__]
+    if not content:
+        return ["content.json: список блоков пуст"]
+    # Номера считаются до проверки блоков: таблица проверяется уже с номерами
+    # вместо ссылок, поэтому ширины и текст совпадают со сборкой.
+    numbers = numbering(content)
+
+    def substitute(text):
+        try:
+            return references(text, numbers.keys)
+        except ValueError:
+            return text
+
+    for index, item in enumerate(content):
+        if not isinstance(item, dict):
+            problems.append(problem(index, "блок должен быть объектом, а не %s"
+                                    % type(item).__name__))
+            continue
+        kinds = [key for key in CONTENT_KINDS if key in item]
+        if not kinds:
+            problems.append(problem(index, "не указан тип блока; допустимые ключи: %s"
+                                    % ", ".join(CONTENT_KINDS)))
+            continue
+        if len(kinds) > 1:
+            problems.append(problem(index, "несколько типов в одном блоке: %s"
+                                    % ", ".join(kinds)))
+            continue
+        kind = kinds[0]
+        value = item[kind]
+        if kind in ("h", "h2", "p", "code"):
+            # пустая и пробельная строка — допустимый отступ-разделитель
+            if not isinstance(value, str):
+                problems.append(problem(index, "%s должен быть строкой, а не %s"
+                                        % (kind, type(value).__name__)))
+                continue
+        elif kind == "codefile":
+            if not _is_text(value):
+                problems.append(problem(index, "codefile должен быть путём к файлу"))
+                continue
+            path = resolve(value)
+            if not path.is_file():
+                problems.append(problem(index, "codefile не найден: %s" % path))
+                continue
+            try:
+                path.read_text(encoding="utf-8")
+            except (UnicodeDecodeError, OSError) as exc:
+                problems.append(problem(index, "codefile не читается как UTF-8: %s (%s)"
+                                        % (path, exc)))
+                continue
+        elif kind == "img":
+            if not _is_text(value):
+                problems.append(problem(index, "img должен быть путём к PNG"))
+                continue
+            path = resolve(value)
+            if not path.is_file():
+                problems.append(problem(index, "img не найден: %s" % path))
+                continue
+            if path.suffix.casefold() != ".png":
+                problems.append(problem(index, "img должен быть PNG, а не %s: %s"
+                                        % (path.suffix or "файл без расширения", path)))
+                continue
+            dimensions = _png_dimensions(path)
+            if dimensions is None:
+                problems.append(problem(index, "img не является корректным PNG: %s" % path))
+                continue
+            try:
+                fit = fit_image_size(dimensions[0], dimensions[1], item.get("width_cm"))
+            except ValueError as exc:
+                problems.append(problem(index, "img %s: %s" % (path, exc)))
+                continue
+            if fit.reason == "height":
+                max_width = int(PAGE_TEXT_HEIGHT_CM * dimensions[0] / dimensions[1] * 10) / 10
+                problems.append(problem(
+                    index,
+                    "img %s (%d×%d) при ширине %.1f см занимает %.1f см по высоте — "
+                    "больше полосы 22,5 см; снимите окно или область или задайте "
+                    "width_cm не больше %.1f"
+                    % (path, dimensions[0], dimensions[1], fit.limit_width_cm,
+                       fit.limit_height_cm, max_width)))
+                continue
+        elif kind == "table":
+            try:
+                table_xml(value, resolve=substitute, warn=False)
+            except (ValueError, AttributeError, TypeError) as exc:
+                problems.append(problem(index, "table: %s" % exc))
+                continue
+        elif kind in ("ul", "ol"):
+            if (not isinstance(value, list) or not value
+                    or not all(_is_text(entry) for entry in value)):
+                problems.append(problem(index, "%s должен быть непустым списком строк" % kind))
+                continue
+        elif kind == "link":
+            if not _is_text(value):
+                problems.append(problem(index, "link должен быть непустой строкой"))
+                continue
+            if item.get("text") is not None and not isinstance(item["text"], str):
+                problems.append(problem(index, "link.text должен быть строкой"))
+                continue
+        elif kind == "formula":
+            source = value.get("tex") if isinstance(value, dict) else value
+            if isinstance(value, dict):
+                extra = sorted(set(value) - {"tex", "key", "numbered"})
+                if extra:
+                    problems.append(problem(index, "в объекте формулы лишние поля: %s"
+                                            % ", ".join(extra)))
+                    continue
+            if not _is_text(source):
+                problems.append(problem(index, "formula должна быть непустой строкой "
+                                                "(или объектом с полем tex)"))
+                continue
+            try:
+                formula_xml(source, 1)
+            except (ValueError, KeyError, IndexError) as exc:
+                problems.append(problem(index, "formula: %s" % exc))
+                continue
+        for field, owners in OPTIONAL_FIELDS.items():
+            if field in item and kind not in owners:
+                problems.append(problem(index, "поле %s не относится к блоку %s" % (field, kind)))
+    problems.extend(reference_problems(content, numbers))
+    if title and num is not None and theme is not None and len(content) >= 2:
+        automatic_title = "Лабораторная работа №%d" % num
+        automatic_theme = "по теме «%s»" % theme
+        first, second = content[0], content[1]
+        if (isinstance(first, dict) and isinstance(second, dict)
+                and first.get("h") == automatic_title
+                and second.get("h") in (theme, automatic_theme)):
+            problems.append(
+                "блоки 1-2: дубль автоматической шапки отчёта (её ставит сборщик "
+                "по --num/--theme); начинайте с содержательного раздела")
+    return problems
+
+
+def validate_content(content, num, theme, title, workdir="."):
+    """Raise one error listing every content problem, so the report is never half-checked."""
+    problems = content_problems(content, workdir, num, theme, title)
+    if problems:
+        raise ValueError("content.json: %d проблем(ы)\n  - %s"
+                         % (len(problems), "\n  - ".join(problems)))
 
 MATH_NAMESPACE = "http://schemas.openxmlformats.org/officeDocument/2006/math"
 MATH_SYMBOLS = {
@@ -688,9 +1108,16 @@ def hyperlink_xml(url, text, rid):
 
 
 def build(out, num, theme, content, workdir, ctx=None, title=True, header=None):
-    validate_content(content, num, theme, title)
+    validate_content(content, num, theme, title, workdir)
     def resolve(p):
         return os.path.normpath(os.path.join(workdir, p))
+    # Второй проход: номера блоков и ключи уже посчитаны preflight'ом, ссылки
+    # {F:…}/{T:…}/{E:…} разворачиваются из той же карты, что и подписи.
+    numbers = numbering(content)
+
+    def cite(text):
+        return references(text, numbers.keys)
+
     paras = []
     if title:
         paras.append(title_page(num, theme, ctx))
@@ -704,16 +1131,14 @@ def build(out, num, theme, content, workdir, ctx=None, title=True, header=None):
     link_rels = []
     rid_n = 100
     link_n = 200
-    figure_number = 0
-    table_number = 0
-    formula_number = 0
-    for item in content:
+    for index, item in enumerate(content):
+        number = (numbers.by_index.get(index) or {}).get("number")
         if "h" in item:
-            paras.append(heading(item["h"]))
+            paras.append(heading(cite(item["h"])))
         elif "h2" in item:
-            paras.append(heading(item["h2"], level=2))
+            paras.append(heading(cite(item["h2"]), level=2))
         elif "p" in item:
-            paras.append(body_para(item["p"]))
+            paras.append(body_para(cite(item["p"])))
         elif "codefile" in item:
             with open(resolve(item["codefile"]), encoding="utf-8") as f:
                 paras.append(code_block(f.read(), shaded=bool(item.get("shaded"))))
@@ -721,17 +1146,16 @@ def build(out, num, theme, content, workdir, ctx=None, title=True, header=None):
             paras.append(code_block(item["code"], shaded=bool(item.get("shaded"))))
         elif "table" in item:
             spec = item["table"]
-            table_number += 1
             caption = spec.get("caption") if isinstance(spec, dict) else None
             if caption:
-                table_caption = numbered_caption(caption, "Таблица", table_number, TABLE_CAPTION)
+                table_caption = numbered_caption(cite(caption), "Таблица", number, TABLE_CAPTION)
                 paras.append(para(run(table_caption, sz=24), jc="left", first_line=None,
                                   spacing_before=120, spacing_after=60, line=240, keep_next=True))
-            paras.append(table_xml(spec))
+            paras.append(table_xml(spec, resolve=cite))
         elif "ul" in item:
-            paras.append(list_block(item["ul"]))
+            paras.append(list_block([cite(entry) for entry in item["ul"]]))
         elif "ol" in item:
-            paras.append(list_block(item["ol"], numbered=True))
+            paras.append(list_block([cite(entry) for entry in item["ol"]], numbered=True))
         elif "link" in item:
             url = item["link"]
             if not isinstance(url, str) or not url.strip():
@@ -745,20 +1169,18 @@ def build(out, num, theme, content, workdir, ctx=None, title=True, header=None):
             )
             paras.append(hyperlink_xml(url.strip(), item.get("text"), rid))
         elif "formula" in item:
-            if item.get("numbered", True):
-                formula_number += 1
-                paras.append(formula_xml(item["formula"], formula_number))
-            else:
-                paras.append(formula_xml(item["formula"], None))
+            value = item["formula"]
+            source = value.get("tex") if isinstance(value, dict) else value
+            paras.append(formula_xml(source, number))
         elif "img" in item:
-            figure_number += 1
             rid = "rIdImg%d" % rid_n
             drawing, data = image_xml(resolve(item["img"]), rid, rid_n,
                                       item.get("width_cm"))
-            paras.append(para(drawing, jc="center", first_line=None,
+            paras.append(para(drawing, jc="center", first_line=None, keep_next=True,
                               spacing_before=120, spacing_after=60, line=240))
             if item.get("caption"):
-                figure_caption = numbered_caption(item["caption"], "Рисунок", figure_number, FIGURE_CAPTION)
+                figure_caption = numbered_caption(cite(item["caption"]), "Рисунок", number,
+                                                  FIGURE_CAPTION)
                 paras.append(para(run(figure_caption, sz=24), jc="center", first_line=None,
                                   spacing_before=60, spacing_after=120, line=240))
             media["word/media/image%d.png" % rid_n] = data
@@ -800,9 +1222,9 @@ def build(out, num, theme, content, workdir, ctx=None, title=True, header=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", required=True)
-    ap.add_argument("--num", type=int, required=True)
-    ap.add_argument("--theme", required=True)
+    ap.add_argument("--out")
+    ap.add_argument("--num", type=int)
+    ap.add_argument("--theme")
     ap.add_argument("--content", required=True, help="JSON-файл содержимого")
     ap.add_argument("--context", default="_context.json",
                     help="JSON-файл данных титульного листа (по умолчанию _context.json)")
@@ -810,9 +1232,25 @@ def main():
                     help="без титульного листа и шапки (служебные документы)")
     ap.add_argument("--header", default=None,
                     help="текст верхнего колонтитула на каждом листе (полужирный курсив)")
+    ap.add_argument("--validate", action="store_true",
+                    help="только preflight content.json: перечислить все проблемы и выйти")
     a = ap.parse_args()
     with open(a.content, encoding="utf-8-sig") as f:
         content = json.load(f)
+    if a.validate:
+        problems = content_problems(content, os.path.dirname(os.path.abspath(a.content)),
+                                    a.num, a.theme, title=not a.no_title)
+        if problems:
+            print("CONTENT PROBLEMS: %d" % len(problems))
+            for problem in problems:
+                print("  - %s" % problem)
+            raise SystemExit("content.json не прошёл preflight: %d проблем(ы)" % len(problems))
+        print("CONTENT OK (%d блоков)" % len(content))
+        return
+    missing = [name for name, value in (("--out", a.out), ("--num", a.num), ("--theme", a.theme))
+               if value is None]
+    if missing:
+        raise SystemExit("для сборки обязательны: %s" % ", ".join(missing))
     ctx = None if a.no_title else load_context(a.context)
     workdir = os.path.dirname(os.path.abspath(a.content))
     build(a.out, a.num, a.theme, content, workdir, ctx, title=not a.no_title,
