@@ -1,0 +1,248 @@
+[
+  {
+    "h": "Цель работы"
+  },
+  {
+    "p": "Изучить особенности разработки приложений с компонентом Menu: создание меню из XML-ресурса, вывод пунктов в ActionBar, настройку порядка пунктов и способа их показа, обработку выбора пункта, а также работу переключателей на основе групп пунктов."
+  },
+  {
+    "h": "Задание"
+  },
+  {
+    "p": "Разработать приложение, демонстрирующее работу с меню в ActionBar: описать пункты меню в ресурсе res/menu/menu_main.xml, подключить меню в методе onCreateOptionsMenu через MenuInflater.inflate и обработать выбор пункта в onOptionsItemSelected. Дополнительно выполнить задание для самостоятельной работы по методичке: пункт 22 (параметры orderInCategory и showAsAction) и пункт 28 (собственные названия пунктов меню, изменение фона Activity при выборе пункта и демонстрация всплывающих подсказок Toast)."
+  },
+  {
+    "h": "Ход выполнения"
+  },
+  {
+    "p": "Проект создан по шаблону Empty Activity на языке Kotlin с пакетом ru.tulsu.mobileprogramming.menudemo. Минимальная версия Android — 23, целевая — 35, сборка выполняется задачей Gradle assembleDebug модуля :lr10:app, который подключён в settings.gradle.kts и указывает на папку ЛР10/app. Тема Theme.MenuDemo унаследована от Theme.Material.Light.DarkActionBar: без ActionBar выводить пункты меню было бы некуда."
+  },
+  {
+    "p": "Названия пунктов меню вынесены в строковые ресурсы res/values/strings.xml (пункт 12 методички), поэтому один и тот же файл меню можно перевести на другой язык, не меняя разметку. Кроме названий в strings.xml лежат текст образца, подсказка и сообщения Toast."
+  },
+  {
+    "code": "    <!-- Группа пунктов «фон экрана» -->\n    <string name=\"theme_light\">Светлый фон</string>\n    <string name=\"theme_dark\">Тёмный фон</string>\n    <string name=\"theme_blue\">Синий фон</string>\n\n    <!-- Группа пунктов «размер текста» -->\n    <string name=\"size_small\">Мелкий текст</string>\n    <string name=\"size_normal\">Обычный текст</string>\n    <string name=\"size_large\">Крупный текст</string>\n\n    <!-- Пункты без переключателей -->\n    <string name=\"menu_about\">О приложении</string>\n    <string name=\"menu_reset\">Сбросить</string>"
+  },
+  {
+    "p": "Само меню описано в файле res/menu/menu_main.xml (пункты 13–15 методички). Шесть пунктов оформления объединены в две группы атрибутом android:checkableBehavior=\"single\": в меню они показываются радиокнопками, и в каждой группе выбран ровно один пункт (пункт 26 методички). Ещё два пункта — «О приложении» и «Сбросить» — не входят в группы и работают как обычные команды."
+  },
+  {
+    "code": "<menu xmlns:android=\"http://schemas.android.com/apk/res/android\">\n\n    <!-- Группа «фон экрана»: один пункт может быть выбран, как радиокнопка. -->\n    <group\n        android:id=\"@+id/group_theme\"\n        android:checkableBehavior=\"single\">\n\n        <item\n            android:id=\"@+id/theme_dark\"\n            android:orderInCategory=\"20\"\n            android:showAsAction=\"never\"\n            android:title=\"@string/theme_dark\" />\n\n        <item\n            android:id=\"@+id/theme_light\"\n            android:orderInCategory=\"10\"\n            android:showAsAction=\"never\"\n            android:title=\"@string/theme_light\" />\n\n        <item\n            android:id=\"@+id/theme_blue\"\n            android:orderInCategory=\"30\"\n            android:showAsAction=\"never\"\n            android:title=\"@string/theme_blue\" />\n    </group>\n\n    <!-- Группа «размер текста»: тоже одиночный выбор, но отдельная группа. -->\n    <group\n        android:id=\"@+id/group_size\"\n        android:checkableBehavior=\"single\">\n\n        <item\n            android:id=\"@+id/font_normal\"\n            android:orderInCategory=\"50\"\n            android:showAsAction=\"never\"\n            android:title=\"@string/size_normal\" />\n\n        <item\n            android:id=\"@+id/font_small\"\n            android:orderInCategory=\"40\"\n            android:showAsAction=\"never\"\n            android:title=\"@string/size_small\" />\n\n        <item\n            android:id=\"@+id/font_large\"\n            android:orderInCategory=\"60\"\n            android:showAsAction=\"never\"\n            android:title=\"@string/size_large\" />\n    </group>\n\n    <item\n        android:id=\"@+id/action_about\"\n        android:orderInCategory=\"70\"\n        android:showAsAction=\"ifRoom\"\n        android:title=\"@string/menu_about\" />\n\n    <item\n        android:id=\"@+id/action_reset\"\n        android:orderInCategory=\"80\"\n        android:showAsAction=\"always\"\n        android:title=\"@string/menu_reset\" />\n</menu>"
+  },
+  {
+    "p": "Порядок пунктов задан атрибутом android:orderInCategory (пункт 22 методички). Чтобы порядок был виден наглядно, пункты в файле объявлены не по порядку: «Тёмный фон» записан раньше «Светлого фона», «Обычный текст» — раньше «Мелкого текста». На экране же пункты идут строго по возрастанию номера категории от 10 до 80, что и видно на снимке меню в разделе «Результат выполнения». Полный список пунктов с их параметрами приведён в таблице 1."
+  },
+  {
+    "table": {
+      "header": true,
+      "caption": "Пункты меню и их параметры",
+      "rows": [
+        [
+          "Пункт меню",
+          "Группа",
+          "orderInCategory",
+          "showAsAction",
+          "Действие"
+        ],
+        [
+          "Светлый фон",
+          "фон экрана",
+          "10",
+          "never",
+          "светлый фон, тёмный текст"
+        ],
+        [
+          "Тёмный фон",
+          "фон экрана",
+          "20",
+          "never",
+          "тёмный фон, светлый текст"
+        ],
+        [
+          "Синий фон",
+          "фон экрана",
+          "30",
+          "never",
+          "синий фон, тёмно-синий текст"
+        ],
+        [
+          "Мелкий текст",
+          "размер текста",
+          "40",
+          "never",
+          "размер образца 16 sp"
+        ],
+        [
+          "Обычный текст",
+          "размер текста",
+          "50",
+          "never",
+          "размер образца 20 sp"
+        ],
+        [
+          "Крупный текст",
+          "размер текста",
+          "60",
+          "never",
+          "размер образца 26 sp"
+        ],
+        [
+          "О приложении",
+          "—",
+          "70",
+          "ifRoom",
+          "Toast с описанием приложения"
+        ],
+        [
+          "Сбросить",
+          "—",
+          "80",
+          "always",
+          "сброс оформления и Toast"
+        ]
+      ]
+    }
+  },
+  {
+    "p": "Атрибут android:showAsAction определяет место показа пункта. Значение never оставляет пункт только во всплывающем меню за тремя точками, always выводит его в ActionBar постоянно, ifRoom — только пока там есть место. В работе always поставлен пункту «Сбросить», ifRoom — пункту «О приложении»: на снимках оба пункта видны прямо в ActionBar, а шесть параметров оформления спрятаны за тремя точками, чтобы не занимать место на экране. В листинге методички тот же атрибут записан как app:showAsAction, потому что проект методички создан на библиотеке AppCompat; в этой работе используются штатные компоненты платформы, поэтому пространство имён android."
+  },
+  {
+    "p": "Меню создаётся в методе onCreateOptionsMenu (пункты 16–18 методички): строка menuInflater.inflate(R.menu.menu_main, menu) переносит пункты из XML-файла в объект Menu, после чего работа отмечает те переключатели, которые соответствуют текущему оформлению экрана. Метод возвращает true — иначе система считает, что меню у Activity нет, и не показывает его."
+  },
+  {
+    "code": "    override fun onCreateOptionsMenu(menu: Menu): Boolean {\n        // inflate переносит пункты из res/menu/menu_main.xml в объект Menu.\n        menuInflater.inflate(R.menu.menu_main, menu)\n        // В группе с checkableBehavior=\"single\" отмеченный пункт выглядит как\n        // выбранная радиокнопка, поэтому отмечаем текущий выбор вручную.\n        menu.findItem(palette.menuItemId)?.isChecked = true\n        menu.findItem(textSize.menuItemId)?.isChecked = true\n        return true\n    }"
+  },
+  {
+    "p": "Нажатие пункта обрабатывает onOptionsItemSelected (пункты 23–25 методички). Идентификатор нажатого пункта item.itemId сравнивается в конструкции when с идентификаторами ресурсов: для пунктов-переключателей вызывается метод, применяющий оформление, для обычных пунктов — Toast или сброс настроек. Ветка else передаёт необработанный пункт в super.onOptionsItemSelected, чтобы система могла обработать его сама."
+  },
+  {
+    "code": "    override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {\n        R.id.theme_light -> selectPalette(Palette.LIGHT)\n        R.id.theme_dark -> selectPalette(Palette.DARK)\n        R.id.theme_blue -> selectPalette(Palette.BLUE)\n        R.id.font_small -> selectTextSize(TextSize.SMALL)\n        R.id.font_normal -> selectTextSize(TextSize.NORMAL)\n        R.id.font_large -> selectTextSize(TextSize.LARGE)\n        R.id.action_about -> {\n            showMessage(getString(R.string.about_toast))\n            true\n        }\n        R.id.action_reset -> resetSettings()\n        else -> super.onOptionsItemSelected(item)\n    }"
+  },
+  {
+    "p": "Фон Activity меняется у корневого элемента разметки: в activity_main.xml это LinearLayout с идентификатором rootLayout. Метод applyPalette берёт из перечисления Palette три цвета — фон экрана, основной цвет заголовка и образца текста и второстепенный цвет подписи состояния — и применяет их к соответствующим компонентам. Размер текста образца хранится в перечислении TextSize и применяется методом applyTextSize. Наборы цветов перечислены в таблице 2."
+  },
+  {
+    "table": {
+      "header": true,
+      "caption": "Наборы цветов оформления из colors.xml",
+      "rows": [
+        [
+          "Набор",
+          "Фон экрана",
+          "Заголовок и образец",
+          "Подпись состояния"
+        ],
+        [
+          "Светлый",
+          "#FAF7F0",
+          "#22243A",
+          "#6B6F8A"
+        ],
+        [
+          "Тёмный",
+          "#23252F",
+          "#F2F3F7",
+          "#A9AFC4"
+        ],
+        [
+          "Синий",
+          "#D9E4FF",
+          "#16265C",
+          "#4A5B94"
+        ]
+      ]
+    }
+  },
+  {
+    "p": "Ниже приведены методы, применяющие выбранное оформление. Фон меняется у корневого контейнера, цвета текста — у заголовка, образца, подписи состояния и подсказки, а размер шрифта — только у образца: заголовок и подпись остаются служебными. Метод updateStateLabel показывает под заголовком текущее состояние экрана, поэтому результат выбора пункта виден не только по цвету, но и текстом."
+  },
+  {
+    "code": "    private fun applyPalette() {\n        root.setBackgroundColor(getColor(palette.backgroundRes))\n        title.setTextColor(getColor(palette.primaryRes))\n        sampleText.setTextColor(getColor(palette.primaryRes))\n        stateLabel.setTextColor(getColor(palette.secondaryRes))\n        hint.setTextColor(getColor(palette.secondaryRes))\n        updateStateLabel()\n    }\n\n    private fun applyTextSize() {\n        sampleText.textSize = textSize.sp.toFloat()\n        updateStateLabel()\n    }\n\n    /** Показывает текущее оформление под заголовком экрана. */\n    private fun updateStateLabel() {\n        stateLabel.text = getString(\n            R.string.state_label,\n            getString(palette.nameRes),\n            getString(textSize.nameRes),\n        )\n    }"
+  },
+  {
+    "p": "Варианты оформления описаны перечислениями Palette и TextSize. В каждом элементе перечисления собраны всё, что нужно для варианта: ресурсы цветов, название для подписи и идентификатор соответствующего пункта меню. Благодаря этому обработчик пункта меню и метод применения оформления не содержат длинных цепочек if, а добавление нового варианта сводится к одному элементу перечисления."
+  },
+  {
+    "code": "    private enum class Palette(\n        val backgroundRes: Int,\n        val primaryRes: Int,\n        val secondaryRes: Int,\n        val nameRes: Int,\n        val menuItemId: Int,\n    ) {\n        LIGHT(R.color.bg_light, R.color.ink_light, R.color.muted_light,\n            R.string.theme_light, R.id.theme_light),\n        DARK(R.color.bg_dark, R.color.ink_dark, R.color.muted_dark,\n            R.string.theme_dark, R.id.theme_dark),\n        BLUE(R.color.bg_blue, R.color.ink_blue, R.color.muted_blue,\n            R.string.theme_blue, R.id.theme_blue),\n    }\n\n    private enum class TextSize(val sp: Int, val nameRes: Int, val menuItemId: Int) {\n        SMALL(16, R.string.size_small, R.id.font_small),\n        NORMAL(20, R.string.size_normal, R.id.font_normal),\n        LARGE(26, R.string.size_large, R.id.font_large),\n    }"
+  },
+  {
+    "p": "Пункт «Сбросить» возвращает оформление по умолчанию и показывает всплывающее сообщение Toast (пункт 28 методички). После программного изменения состояния вызывается invalidateOptionsMenu(): пункты меню уже построены в onCreateOptionsMenu и сами не меняются, поэтому без этого вызова отметки переключателей остались бы на старых пунктах и противоречили бы фактическому виду экрана."
+  },
+  {
+    "code": "    /** Возвращает оформление по умолчанию и показывает подтверждение. */\n    private fun resetSettings(): Boolean {\n        palette = Palette.LIGHT\n        textSize = TextSize.NORMAL\n        applyPalette()\n        applyTextSize()\n        // Программная смена состояния не проходит через обработчик нажатия,\n        // поэтому меню пересоздаётся — иначе отметки остались бы на старых\n        // пунктах.\n        invalidateOptionsMenu()\n        showMessage(getString(R.string.reset_toast))\n        return true\n    }\n\n    private fun showMessage(message: String) {\n        Toast.makeText(this, message, Toast.LENGTH_LONG).show()\n    }"
+  },
+  {
+    "p": "Чтобы оформление не сбрасывалось при повороте экрана, выбранные палитра и размер текста сохраняются в методе onSaveInstanceState и восстанавливаются в onCreate. При повороте Activity уничтожается и создаётся заново, поэтому без этого метода после каждого поворота экран возвращался бы к светлому фону и обычному тексту."
+  },
+  {
+    "code": "    override fun onSaveInstanceState(outState: Bundle) {\n        super.onSaveInstanceState(outState)\n        outState.putString(KEY_PALETTE, palette.name)\n        outState.putString(KEY_TEXT_SIZE, textSize.name)\n    }\n\n    private fun restoreState(state: Bundle?) {\n        val savedPalette = state?.getString(KEY_PALETTE)\n        val savedSize = state?.getString(KEY_TEXT_SIZE)\n        palette = Palette.entries.firstOrNull { it.name == savedPalette } ?: Palette.LIGHT\n        textSize = TextSize.entries.firstOrNull { it.name == savedSize } ?: TextSize.NORMAL\n    }"
+  },
+  {
+    "pb": true
+  },
+  {
+    "h": "Результат выполнения"
+  },
+  {
+    "img": "screenshots/result_main.png",
+    "width_cm": 8,
+    "caption": "Главный экран приложения: пункты «О приложении» и «Сбросить» в ActionBar, остальные — за тремя точками"
+  },
+  {
+    "p": "Приложение собрано задачей Gradle assembleDebug, установлено на эмулятор Android и запущено. В ActionBar видны заголовок «Меню» и два пункта: «О приложении» с параметром ifRoom и «Сбросить» с параметром always — они показаны прямо в панели, потому что места хватает. Остальные шесть пунктов спрятаны за кнопкой с тремя точками. Под заголовком подпись сообщает текущее состояние: светлый фон, обычный текст."
+  },
+  {
+    "img": "screenshots/result_menu_open.png",
+    "width_cm": 8,
+    "caption": "Меню раскрыто: шесть пунктов-переключателей в порядке orderInCategory, отмечены «Светлый фон» и «Обычный текст»"
+  },
+  {
+    "p": "После нажатия на кнопку с тремя точками открывается меню. Все шесть пунктов оформления показаны радиокнопками, то есть работают как переключатели: в группе фона отмечен «Светлый фон», в группе размера — «Обычный текст». Порядок пунктов на экране — 10, 20, 30, 40, 50, 60 — задан атрибутом orderInCategory, хотя в XML-файле «Тёмный фон» объявлен раньше «Светлого», а «Обычный текст» раньше «Мелкого»."
+  },
+  {
+    "img": "screenshots/result_dark_menu.png",
+    "width_cm": 8,
+    "caption": "Выбран пункт «Тёмный фон»: фон Activity и цвета текста изменились, отметка перешла на выбранный пункт"
+  },
+  {
+    "p": "Выбор пункта «Тёмный фон» сразу изменил фон всего Activity на тёмный, а цвета текста — на светлые, чтобы текст оставался читаемым: цвета берутся из того же набора Palette. Подпись под заголовком показывает новое состояние, а при повторном открытии меню радиокнопка стоит уже на пункте «Тёмный фон». Отметки двух групп независимы: фон выбран тёмный, а размер текста остался обычным."
+  },
+  {
+    "img": "screenshots/result_blue_large.png",
+    "width_cm": 8,
+    "caption": "Синий фон и крупный текст: обе группы переключателей применились одновременно"
+  },
+  {
+    "p": "Затем выбраны пункты «Синий фон» и «Крупный текст». Фон стал голубым, цвет текста — тёмно-синим, а размер шрифта образца увеличился с 20 до 26 sp, поэтому текст занимает больше строк. Подпись состояния подтверждает: «Фон: Синий фон · Текст: Крупный текст». Это показывает, что группы обрабатываются независимо друг от друга."
+  },
+  {
+    "img": "screenshots/result_about_toast.png",
+    "width_cm": 8,
+    "caption": "Пункт «О приложении» показывает всплывающее сообщение Toast, не меняя оформление экрана"
+  },
+  {
+    "p": "Пункт «О приложении» не переключатель: он показывает всплывающее сообщение Toast поверх экрана и не меняет оформление — фон остался синим, текст крупным. Текст сообщения — «Пункты меню меняют фон экрана и размер текста». Сообщение исчезает само через несколько секунд и не требует действий пользователя. В сообщении видна пиктограмма приложения — синий квадрат с тремя горизонтальными полосами, тот же рисунок, что и на иконке в меню приложений."
+  },
+  {
+    "img": "screenshots/result_toast.png",
+    "width_cm": 8,
+    "caption": "Пункт «Сбросить» вернул светлый фон и обычный текст и подтвердил это сообщением Toast"
+  },
+  {
+    "p": "Нажатие пункта «Сбросить» вернуло оформление по умолчанию: фон снова светлый, размер текста обычный, подпись состояния сообщает об этом, а на экране появляется сообщение «Настройки сброшены: светлый фон, обычный текст». Отметки переключателей при следующем открытии меню снова стоят на пунктах «Светлый фон» и «Обычный текст», потому что после сброса меню было пересоздано вызовом invalidateOptionsMenu()."
+  },
+  {
+    "img": "screenshots/result_rotation.png",
+    "width_cm": 14,
+    "caption": "Альбомная ориентация: синий фон и крупный текст сохранились после поворота экрана"
+  },
+  {
+    "p": "После поворота эмулятора в альбомную ориентацию выбранное оформление сохранилось: фон остался синим, текст — крупным, подпись состояния не изменилась. При повороте Activity было уничтожено и создано заново, но значения сохранились в onSaveInstanceState и восстановлены в onCreate. В альбомной ориентации ActionBar тоже показывает пункты «О приложении» и «Сбросить» прямо в панели, потому что в неё помещается больше элементов."
+  },
+  {
+    "h": "Вывод"
+  },
+  {
+    "p": "В ходе работы изучена разработка приложений с компонентом Menu. Создано приложение «Меню оформления», в котором меню описано в ресурсе res/menu/menu_main.xml, подключается в onCreateOptionsMenu методом MenuInflater.inflate и обрабатывается в onOptionsItemSelected конструкцией when по идентификатору пункта. Освоены атрибут orderInCategory, задающий порядок пунктов независимо от порядка объявления в XML, и атрибут showAsAction со значениями never, ifRoom и always, определяющий место показа пункта. Показано, что группа с android:checkableBehavior=\"single\" превращает пункты в радиокнопки; отметки выставляются свойством isChecked, а после программного изменения состояния меню обновляется методом invalidateOptionsMenu. Выбор пунктов меню меняет фон Activity и размер текста, сообщения Toast не меняют оформление, а выбранное оформление сохраняется при повороте экрана через onSaveInstanceState."
+  }
+]

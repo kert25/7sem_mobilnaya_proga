@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Меню основного Activity. Порядок пунктов на экране задаёт не порядок
+     элементов в этом файле, а атрибут android:orderInCategory: пункты
+     объявлены вразнобой специально, чтобы порядок было видно на снимке экрана.
+     Пункты с android:showAsAction="always" выводятся в ActionBar, с
+     android:showAsAction="never" — только во всплывающем меню за тремя точками. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Группа «фон экрана»: один пункт может быть выбран, как радиокнопка. -->
+    <group
+        android:id="@+id/group_theme"
+        android:checkableBehavior="single">
+
+        <item
+            android:id="@+id/theme_dark"
+            android:orderInCategory="20"
+            android:showAsAction="never"
+            android:title="@string/theme_dark" />
+
+        <item
+            android:id="@+id/theme_light"
+            android:orderInCategory="10"
+            android:showAsAction="never"
+            android:title="@string/theme_light" />
+
+        <item
+            android:id="@+id/theme_blue"
+            android:orderInCategory="30"
+            android:showAsAction="never"
+            android:title="@string/theme_blue" />
+    </group>
+
+    <!-- Группа «размер текста»: тоже одиночный выбор, но отдельная группа,
+         поэтому отметки двух групп не зависят друг от друга. -->
+    <group
+        android:id="@+id/group_size"
+        android:checkableBehavior="single">
+
+        <item
+            android:id="@+id/font_normal"
+            android:orderInCategory="50"
+            android:showAsAction="never"
+            android:title="@string/size_normal" />
+
+        <item
+            android:id="@+id/font_small"
+            android:orderInCategory="40"
+            android:showAsAction="never"
+            android:title="@string/size_small" />
+
+        <item
+            android:id="@+id/font_large"
+            android:orderInCategory="60"
+            android:showAsAction="never"
+            android:title="@string/size_large" />
+    </group>
+
+    <!-- Пункт без переключателя: показывается в ActionBar, пока на ActionBar
+         есть место (ifRoom). -->
+    <item
+        android:id="@+id/action_about"
+        android:orderInCategory="70"
+        android:showAsAction="ifRoom"
+        android:title="@string/menu_about" />
+
+    <!-- Пункт-иконка в ActionBar: выводится всегда. -->
+    <item
+        android:id="@+id/action_reset"
+        android:orderInCategory="80"
+        android:showAsAction="always"
+        android:title="@string/menu_reset" />
+</menu>

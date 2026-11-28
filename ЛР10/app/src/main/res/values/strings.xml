@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Меню оформления</string>
+    <!-- Заголовок ActionBar короче названия приложения: рядом с ним стоят
+         пункты меню «О приложении» и «Сбросить», и длинный заголовок
+         обрезался бы. -->
+    <string name="title_bar">Меню</string>
+
+    <!-- Экран-образец -->
+    <string name="sample_text">Этот экран показывает, как меню в ActionBar управляет оформлением. Пункты с переключателями меняют фон экрана и размер текста, а обычные пункты показывают всплывающее сообщение. Откройте меню кнопкой в правом верхнем углу и выберите пункт: состояние экрана под строкой заголовка обновится сразу.</string>
+    <string name="menu_hint">Меню открывается кнопкой ⋮ в правом верхнем углу</string>
+    <string name="state_label">Фон: %1$s · Текст: %2$s</string>
+
+    <!-- Группа пунктов «фон экрана» -->
+    <string name="theme_light">Светлый фон</string>
+    <string name="theme_dark">Тёмный фон</string>
+    <string name="theme_blue">Синий фон</string>
+
+    <!-- Группа пунктов «размер текста» -->
+    <string name="size_small">Мелкий текст</string>
+    <string name="size_normal">Обычный текст</string>
+    <string name="size_large">Крупный текст</string>
+
+    <!-- Пункты без переключателей -->
+    <string name="menu_about">О приложении</string>
+    <string name="menu_reset">Сбросить</string>
+    <string name="about_toast">Пункты меню меняют фон экрана и размер текста</string>
+    <string name="reset_toast">Настройки сброшены: светлый фон, обычный текст</string>
+</resources>

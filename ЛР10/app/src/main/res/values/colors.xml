@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Оформление ActionBar и общие цвета интерфейса. -->
+    <color name="accent">#3F51B5</color>
+    <color name="action_bar">#2B2D42</color>
+
+    <!-- Три варианта оформления экрана. Для каждого набора заданы фон,
+         основной цвет текста (заголовок и образец) и второстепенный
+         (подпись состояния и подсказка). -->
+    <color name="bg_light">#FAF7F0</color>
+    <color name="ink_light">#22243A</color>
+    <color name="muted_light">#6B6F8A</color>
+
+    <color name="bg_dark">#23252F</color>
+    <color name="ink_dark">#F2F3F7</color>
+    <color name="muted_dark">#A9AFC4</color>
+
+    <color name="bg_blue">#D9E4FF</color>
+    <color name="ink_blue">#16265C</color>
+    <color name="muted_blue">#4A5B94</color>
+</resources>

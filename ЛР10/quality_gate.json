@@ -1,0 +1,97 @@
+{
+  "schema_version": 4,
+  "lab": 10,
+  "report_number": 10,
+  "status": "passed",
+  "checked_at": "2026-11-28T14:15:20Z",
+  "checks": [
+    "content_references",
+    "artifacts",
+    "report_docx",
+    "report_pdf",
+    "text_docx",
+    "report_structure",
+    "execution_evidence",
+    "evidence_binding"
+  ],
+  "warnings": [],
+  "files": [
+    "ЛР10/Отчет_ЛР10.docx",
+    "ЛР10/Отчет_ЛР10.pdf",
+    "ЛР10/text.docx"
+  ],
+  "sha256": {
+    "_context.json": "18e6f0c6c5780c54a0ffb87ef5dc303125a8e5aea342377c91e8576eb3739142",
+    "ЛР10/content.json": "a80f27d9eb8858f686417063fba2b54e5db43aece825ca2eff61314f8bda99e9",
+    "ЛР10/screenshots/result_about_toast.png": "47055588d3575afa2c84a743a64385f79280c6e774a3aa283630ed5868e65af6",
+    "ЛР10/screenshots/result_blue_large.png": "f04931cba41de91dafc0f907179c69bca5ee7b1440c6005853868b5b15a18960",
+    "ЛР10/screenshots/result_dark_menu.png": "6ef7d6d2b029cd3b79478c71d29a3ebdb2a6c3c6264df75368066d63e9b9e769",
+    "ЛР10/screenshots/result_main.png": "054a033356f69757956ee2222372c80867dc5abb20c6ec59db3da36465e07c9d",
+    "ЛР10/screenshots/result_menu_open.png": "867bcc05749e3b07952ade798b5f470067b3a94ebbccf0316640bd4ab7b3cec9",
+    "ЛР10/screenshots/result_rotation.png": "ed4d5729370ec09f0b3d6492f7e0eb240299c7fc337d5ee243658c9987ecdc9f",
+    "ЛР10/screenshots/result_toast.png": "4910a74c44bf7876bb728e27935e421bfa5aa2c01ea3475fa5a0f757c8b267a7",
+    "ЛР10/text.docx": "9acdfbd322c62c2d4864f9f6a9db0fffab27fbc7547067acd5ead9df385dcf79",
+    "ЛР10/Отчет_ЛР10.docx": "7d2d7d535e54eb52148842dc5aa1d3d8445df444525b91d16136d1342d113961",
+    "ЛР10/Отчет_ЛР10.pdf": "ba56b85485fa63285c32d6491a9fa139468375ce77a8fc5b2cd8d1710e629acd"
+  },
+  "artifacts": [
+    "ЛР10/MenuDemo-debug.apk",
+    "ЛР10/app/src/main/AndroidManifest.xml",
+    "ЛР10/app/src/main/java/ru/tulsu/mobileprogramming/menudemo/MainActivity.kt",
+    "ЛР10/app/src/main/res/drawable/ic_launcher_menu.xml",
+    "ЛР10/app/src/main/res/layout/activity_main.xml",
+    "ЛР10/app/src/main/res/menu/menu_main.xml",
+    "ЛР10/app/src/main/res/values/colors.xml",
+    "ЛР10/app/src/main/res/values/strings.xml",
+    "ЛР10/app/src/main/res/values/themes.xml",
+    "ЛР10/check_lr10.py",
+    "ЛР10/content_text.json"
+  ],
+  "evidence": [
+    {
+      "path": "ЛР10/screenshots/result_about_toast.png",
+      "docx_sha256": "7d2d7d535e54eb52148842dc5aa1d3d8445df444525b91d16136d1342d113961"
+    },
+    {
+      "path": "ЛР10/screenshots/result_blue_large.png",
+      "docx_sha256": "7d2d7d535e54eb52148842dc5aa1d3d8445df444525b91d16136d1342d113961"
+    },
+    {
+      "path": "ЛР10/screenshots/result_dark_menu.png",
+      "docx_sha256": "7d2d7d535e54eb52148842dc5aa1d3d8445df444525b91d16136d1342d113961"
+    },
+    {
+      "path": "ЛР10/screenshots/result_main.png",
+      "docx_sha256": "7d2d7d535e54eb52148842dc5aa1d3d8445df444525b91d16136d1342d113961"
+    },
+    {
+      "path": "ЛР10/screenshots/result_menu_open.png",
+      "docx_sha256": "7d2d7d535e54eb52148842dc5aa1d3d8445df444525b91d16136d1342d113961"
+    },
+    {
+      "path": "ЛР10/screenshots/result_rotation.png",
+      "docx_sha256": "7d2d7d535e54eb52148842dc5aa1d3d8445df444525b91d16136d1342d113961"
+    },
+    {
+      "path": "ЛР10/screenshots/result_toast.png",
+      "docx_sha256": "7d2d7d535e54eb52148842dc5aa1d3d8445df444525b91d16136d1342d113961"
+    }
+  ],
+  "gate": {
+    "min_sections": 3,
+    "min_paragraphs": 2,
+    "min_text_chars": 300,
+    "min_tables": 0,
+    "min_text_pairs": 6,
+    "min_answer_chars": 200
+  },
+  "report_size": {
+    "min_pages": 2,
+    "max_pages": null
+  },
+  "report_check": {
+    "command": "py ЛР10/check_lr10.py",
+    "exit_code": 0,
+    "duration_s": 0.1
+  }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Тема с ActionBar: в нём показываются пункты меню. В методичке проект
+         создан на AppCompat и атрибут записан как app:showAsAction; здесь
+         используются штатные компоненты платформы, поэтому атрибут называется
+         android:showAsAction. -->
+    <style name="Theme.MenuDemo" parent="android:style/Theme.Material.Light.DarkActionBar">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/bg_light</item>
+        <item name="android:statusBarColor">@color/action_bar</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:actionBarStyle">@style/Theme.MenuDemo.ActionBar</item>
+    </style>
+
+    <style name="Theme.MenuDemo.ActionBar" parent="android:style/Widget.Material.ActionBar.Solid">
+        <item name="android:background">@color/action_bar</item>
+    </style>
+</resources>
