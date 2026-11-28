@@ -108,22 +108,14 @@ class MainActivity : Activity() {
             .start()
     }
 
-    /** Жёлтый цвет, как и раньше, применяется к фону сразу, без ступеней. */
+
     private fun applyPaletteColor(colorRes: Int) {
         backgroundAnimator?.cancel()
         backgroundColor = getColor(colorRes)
         applyBackground()
     }
 
-    /**
-     * Плавно ведёт фон к чистому цвету кнопки за COLOR_TRANSITION_MS.
-     *
-     * У красного цвета красный канал растёт, зелёный и синий убывают;
-     * у зелёного — наоборот. Аниматор сам проходит все промежуточные
-     * оттенки и останавливается, когда каналы упрутся в максимум.
-     * Повторное нажатие во время анимации плавно перенаправляет фон
-     * к новому цвету с текущего оттенка.
-     */
+
     private fun animateBackgroundTo(targetColor: Int) {
         val from = backgroundColor
         if (from == targetColor) return
@@ -140,7 +132,6 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Промежуточный цвет для кадров анимации. */
     private fun blendColors(from: Int, to: Int, fraction: Float): Int = Color.rgb(
         blendChannel(Color.red(from), Color.red(to), fraction),
         blendChannel(Color.green(from), Color.green(to), fraction),

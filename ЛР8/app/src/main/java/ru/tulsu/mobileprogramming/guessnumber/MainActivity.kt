@@ -8,6 +8,9 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * Первый экран приложения «Угадай число».
@@ -34,23 +37,27 @@ class MainActivity : Activity() {
     private lateinit var restartButton: Button
     private lateinit var openGuessButton: Button
     private lateinit var secondScreenResult: TextView
+    private lateinit var currentTimeView: TextView
 
-    private var minValue = DEFAULT_MIN
-    private var maxValue = DEFAULT_MAX
-    private var low = DEFAULT_MIN
-    private var high = DEFAULT_MAX
+    private var minValue = 0
+    private var maxValue = 0
+    private var low = 0
+    private var high = 0
     private var currentGuess = 0
     private var attempts = 0
     private var gameActive = false
     private var gameFinished = false
     private var resultMessage: String? = null
     private var secondScreenMessage: String? = null
+    private var currentTime = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         bindViews()
         restoreState(savedInstanceState)
+        currentTime = savedInstanceState?.getString(KEY_TIME) ?: formatCurrentTime()
+        currentTimeView.text = getString(R.string.current_time, currentTime)
 
         startButton.setOnClickListener { startGame() }
         lessButton.setOnClickListener { narrowRangeToLowerHalf() }
@@ -73,6 +80,7 @@ class MainActivity : Activity() {
         outState.putBoolean(KEY_FINISHED, gameFinished)
         outState.putString(KEY_RESULT, resultMessage)
         outState.putString(KEY_SECOND_RESULT, secondScreenMessage)
+        outState.putString(KEY_TIME, currentTime)
         super.onSaveInstanceState(outState)
     }
 
@@ -109,12 +117,13 @@ class MainActivity : Activity() {
         restartButton = findViewById(R.id.restartButton)
         openGuessButton = findViewById(R.id.openGuessButton)
         secondScreenResult = findViewById(R.id.secondScreenResult)
+        currentTimeView = findViewById(R.id.currentTimeView)
     }
 
     private fun restoreState(savedInstanceState: Bundle?) {
         if (savedInstanceState == null) return
-        minValue = savedInstanceState.getInt(KEY_MIN, DEFAULT_MIN)
-        maxValue = savedInstanceState.getInt(KEY_MAX, DEFAULT_MAX)
+        minValue = savedInstanceState.getInt(KEY_MIN, minValue)
+        maxValue = savedInstanceState.getInt(KEY_MAX, maxValue)
         low = savedInstanceState.getInt(KEY_LOW, minValue)
         high = savedInstanceState.getInt(KEY_HIGH, maxValue)
         currentGuess = savedInstanceState.getInt(KEY_GUESS, 0)
@@ -225,10 +234,14 @@ class MainActivity : Activity() {
         val intent = Intent(this, GuessActivity::class.java).apply {
             putExtra(GuessActivity.EXTRA_MIN, minValue)
             putExtra(GuessActivity.EXTRA_MAX, maxValue)
+            putExtra(GuessActivity.EXTRA_TIME, currentTime)
         }
         @Suppress("DEPRECATION")
         startActivityForResult(intent, REQUEST_GUESS)
     }
+
+    private fun formatCurrentTime(): String =
+        SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
 
     /** Число попыток, которое гарантирует деление диапазона пополам. */
     private fun maxAttempts(): Int {
@@ -266,20 +279,19 @@ class MainActivity : Activity() {
     }
 
     private companion object {
-        const val DEFAULT_MIN = 1
-        const val DEFAULT_MAX = 100
         const val MAX_RANGE_SIZE = 10_000
         const val DISABLED_ALPHA = 0.5f
         const val REQUEST_GUESS = 100
-        const val KEY_MIN = "min_value"
-        const val KEY_MAX = "max_value"
-        const val KEY_LOW = "low"
-        const val KEY_HIGH = "high"
-        const val KEY_GUESS = "current_guess"
-        const val KEY_ATTEMPTS = "attempts"
-        const val KEY_ACTIVE = "game_active"
-        const val KEY_FINISHED = "game_finished"
-        const val KEY_RESULT = "result_message"
-        const val KEY_SECOND_RESULT = "second_screen_message"
+        const val KEY_MIN = "main_min"
+        const val KEY_MAX = "main_max"
+        const val KEY_LOW = "main_low"
+        const val KEY_HIGH = "main_high"
+        const val KEY_GUESS = "main_guess"
+        const val KEY_ATTEMPTS = "main_attempts"
+        const val KEY_ACTIVE = "main_active"
+        const val KEY_FINISHED = "main_finished"
+        const val KEY_RESULT = "main_result"
+        const val KEY_SECOND_RESULT = "main_second_screen_result"
+        const val KEY_TIME = "main_time"
     }
 }

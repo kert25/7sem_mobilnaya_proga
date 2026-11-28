@@ -22,6 +22,7 @@ import kotlin.random.Random
 class GuessActivity : Activity() {
 
     private lateinit var subtitleView: TextView
+    private lateinit var screenTimeView: TextView
     private lateinit var attemptView: TextView
     private lateinit var rangeView: TextView
     private lateinit var hintView: TextView
@@ -44,6 +45,7 @@ class GuessActivity : Activity() {
         setContentView(R.layout.activity_guess)
 
         subtitleView = findViewById(R.id.guessSubtitle)
+        screenTimeView = findViewById(R.id.screenTime)
         attemptView = findViewById(R.id.attemptView)
         rangeView = findViewById(R.id.rangeView)
         hintView = findViewById(R.id.hintView)
@@ -70,6 +72,10 @@ class GuessActivity : Activity() {
         }
 
         subtitleView.text = getString(R.string.guess_subtitle, minValue, maxValue)
+        screenTimeView.text = getString(
+            R.string.screen_time,
+            intent.getStringExtra(EXTRA_TIME).orEmpty()
+        )
         checkButton.setOnClickListener { onCheckClicked() }
         surrenderButton.setOnClickListener { surrender() }
         findViewById<Button>(R.id.backButton).setOnClickListener { finish() }
@@ -188,18 +194,19 @@ class GuessActivity : Activity() {
     companion object {
         const val EXTRA_MIN = "ru.tulsu.mobileprogramming.guessnumber.extra.MIN"
         const val EXTRA_MAX = "ru.tulsu.mobileprogramming.guessnumber.extra.MAX"
+        const val EXTRA_TIME = "ru.tulsu.mobileprogramming.guessnumber.extra.TIME"
         const val EXTRA_TARGET = "ru.tulsu.mobileprogramming.guessnumber.extra.TARGET"
         const val EXTRA_ATTEMPTS = "ru.tulsu.mobileprogramming.guessnumber.extra.ATTEMPTS"
         const val EXTRA_WON = "ru.tulsu.mobileprogramming.guessnumber.extra.WON"
 
         private const val DEFAULT_MIN = 1
         private const val DEFAULT_MAX = 100
-        private const val KEY_TARGET = "target"
-        private const val KEY_ATTEMPTS = "attempts"
-        private const val KEY_LOW = "current_low"
-        private const val KEY_HIGH = "current_high"
-        private const val KEY_FINISHED = "finished"
-        private const val KEY_WON = "won"
-        private const val KEY_HINT = "hint_message"
+        private const val KEY_TARGET = "guess_target"
+        private const val KEY_ATTEMPTS = "guess_attempts"
+        private const val KEY_LOW = "guess_low"
+        private const val KEY_HIGH = "guess_high"
+        private const val KEY_FINISHED = "guess_finished"
+        private const val KEY_WON = "guess_won"
+        private const val KEY_HINT = "guess_hint"
     }
 }

@@ -4,6 +4,7 @@
     <!-- Первый экран -->
     <string name="main_title">Угадай число</string>
     <string name="main_subtitle">Загадайте число — я отгадаю его по вашим подсказкам</string>
+    <string name="current_time">Текущее время: %1$s</string>
     <string name="range_label">Диапазон чисел</string>
     <string name="range_from_hint">От</string>
     <string name="range_to_hint">До</string>
@@ -33,6 +34,7 @@
     <!-- Второй экран -->
     <string name="guess_title">Угадайте число</string>
     <string name="guess_subtitle">Я загадал число от %1$d до %2$d</string>
+    <string name="screen_time">Время с первого экрана: %1$s</string>
     <string name="guess_attempt">Попытка %1$d</string>
     <string name="guess_input_hint">Ваш вариант</string>
     <string name="button_check">Проверить</string>
