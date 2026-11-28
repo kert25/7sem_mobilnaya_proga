@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Третье всплывающее меню — для текста (задание для самостоятельной работы,
+     п. 26 методички). Группа с android:checkableBehavior="single" превращает
+     пункты в радиокнопки: выбранный размер отмечается галочкой. Пункты
+     меняют размер шрифта компонента textView. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <group
+        android:id="@+id/group_size"
+        android:checkableBehavior="single">
+
+        <item
+            android:id="@+id/size_small"
+            android:title="@string/size_small" />
+
+        <item
+            android:id="@+id/size_normal"
+            android:title="@string/size_normal" />
+
+        <item
+            android:id="@+id/size_large"
+            android:title="@string/size_large" />
+
+        <item
+            android:id="@+id/size_xlarge"
+            android:title="@string/size_xlarge" />
+    </group>
+</menu>

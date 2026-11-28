@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Всплывающие меню</string>
+    <string name="title_bar">PopupMenu</string>
+
+    <!-- Экран -->
+    <string name="screen_title">Всплывающие меню компонентов</string>
+    <string name="screen_hint">Коснитесь изображения, кнопки или текста — у каждого компонента своё меню</string>
+    <string name="caption_image">Изображение — меню свойств пунктов</string>
+    <string name="caption_button">Кнопка — меню цвета</string>
+    <string name="caption_text">Текст — меню размера шрифта</string>
+    <string name="button_caption">Выбрать цвет фона текста</string>
+    <string name="sample_text">Коснитесь текста, чтобы выбрать размер шрифта. Меню откроется рядом.</string>
+
+    <!-- Первое меню: свойства пунктов -->
+    <string name="popup_item_1">Пункт 1 — со значком</string>
+    <string name="popup_item_2">Пункт 2 — без значка</string>
+    <string name="popup_item_3">Пункт 3 — с подменю</string>
+    <string name="popup_submenu">Подменю</string>
+    <string name="popup_item_4">Пункт 4 — переключатель</string>
+    <string name="popup_item_5">Пункт 5 — недоступен</string>
+    <string name="popup_item_6">Пункт 6 — без значка</string>
+    <string name="popup_clicked">Нажат пункт PopupMenu %1$d</string>
+    <string name="popup_submenu_clicked">Нажат пункт подменю</string>
+    <string name="popup_checked">Переключатель «Пункт 4» включён</string>
+
+    <!-- Второе меню: цвет фона текста -->
+    <string name="color_red">Красный</string>
+    <string name="color_yellow">Жёлтый</string>
+    <string name="color_green">Зелёный</string>
+    <string name="color_red_selected">Вы выбрали красный цвет</string>
+    <string name="color_yellow_selected">Вы выбрали жёлтый цвет</string>
+    <string name="color_green_selected">Вы выбрали зелёный цвет</string>
+
+    <!-- Третье меню: размер шрифта -->
+    <string name="size_small">Мелкий — 12 sp</string>
+    <string name="size_normal">Обычный — 16 sp</string>
+    <string name="size_large">Крупный — 20 sp</string>
+    <string name="size_xlarge">Очень крупный — 24 sp</string>
+
+    <!-- Подпись состояния и сообщение об изменении размера -->
+    <string name="state_label">Фон: %1$s · Размер: %2$s</string>
+    <string name="color_none">не выбран</string>
+    <string name="size_changed">Размер текста: %1$s</string>
+</resources>

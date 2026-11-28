@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Второе всплывающее меню — для кнопки. Отличается от первого наличием
+     значков у каждого пункта: значки взяты из системных ресурсов
+     (@android:drawable/presence_*) и перекрашены атрибутом android:iconTint.
+     Чтобы значки были видны, в коде вызывается PopupMenu.setForceShowIcon(true):
+     по умолчанию PopupMenu значки скрывает. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/red"
+        android:icon="@android:drawable/presence_video_busy"
+        android:iconTint="#F44336"
+        android:iconTintMode="src_in"
+        android:title="@string/color_red" />
+
+    <item
+        android:id="@+id/yellow"
+        android:icon="@android:drawable/presence_video_away"
+        android:iconTint="#FFB300"
+        android:iconTintMode="src_in"
+        android:title="@string/color_yellow" />
+
+    <item
+        android:id="@+id/green"
+        android:icon="@android:drawable/presence_video_online"
+        android:iconTint="#4CAF50"
+        android:iconTintMode="src_in"
+        android:title="@string/color_green" />
+</menu>

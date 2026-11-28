@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Общие цвета интерфейса. -->
+    <color name="accent">#3F51B5</color>
+    <color name="action_bar">#2B2D42</color>
+    <color name="bg_light">#F5F7FB</color>
+    <color name="ink">#1F2440</color>
+    <color name="muted">#6B728B</color>
+    <color name="surface">#FFFFFF</color>
+</resources>

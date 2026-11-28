@@ -1,0 +1,111 @@
+{
+  "schema_version": 4,
+  "lab": 11,
+  "report_number": 11,
+  "status": "passed",
+  "checked_at": "2026-11-28T15:00:28Z",
+  "checks": [
+    "content_references",
+    "artifacts",
+    "report_docx",
+    "report_pdf",
+    "text_docx",
+    "report_structure",
+    "execution_evidence",
+    "evidence_binding"
+  ],
+  "warnings": [],
+  "files": [
+    "ЛР11/Отчет_ЛР11.docx",
+    "ЛР11/Отчет_ЛР11.pdf",
+    "ЛР11/text.docx"
+  ],
+  "sha256": {
+    "_context.json": "18e6f0c6c5780c54a0ffb87ef5dc303125a8e5aea342377c91e8576eb3739142",
+    "ЛР11/content.json": "55ae8adadec64a3e72d6be5d4a2925815d43db4c882e95a41151c933f4779dea",
+    "ЛР11/screenshots/result_color_menu.png": "a1b3ba2cda61e2f94cb932bbfc4ed30caf93816cc15debce49b46e8bf561874c",
+    "ЛР11/screenshots/result_green.png": "942ce0ab7e785fbb88419a423f483ba40a49e4feaad5424933d572a5f1719c8f",
+    "ЛР11/screenshots/result_image_menu.png": "e3736ac26f1ef7c531445bb14962924048b5ebd31dc5336965e9c63f5a123d87",
+    "ЛР11/screenshots/result_main.png": "c9f48004d596ac45aaa7970bd89c01225bcee20b3d0c636216606446f5449212",
+    "ЛР11/screenshots/result_rotation.png": "78a427db2cae7ca17d41fecb01fc3c41b12dbeede09692e8ad671c8f512b54ed",
+    "ЛР11/screenshots/result_size_large.png": "46b7d0678756e96176da0fd360e73b119e8f11da7d36423363bbc92556110e68",
+    "ЛР11/screenshots/result_size_menu.png": "62695a160e71b0a68fc3b9d593546791bd86ae233b686698783bc82c254679a7",
+    "ЛР11/screenshots/result_submenu.png": "90b29b517eb27dea4d184002d8b129fc9148ce0d94c4775a90478405e2bc8625",
+    "ЛР11/screenshots/result_submenu_selected.png": "3ede2d7e427900aa6f4aea2a20decf4d6663f5115dc66f5e600d45161f540ce9",
+    "ЛР11/text.docx": "11bceb7034bb47eb11c0accf75e75275c0c2f45561fb8fa991a981e84e3f3a3b",
+    "ЛР11/Отчет_ЛР11.docx": "148c331e08e48ca2ffa7a9553398ea5c0d99ab118ba9ee4425183c5ffded5516",
+    "ЛР11/Отчет_ЛР11.pdf": "72fdb05eb462b20b609d61958518541a87f678b2aa799ca3dea2dec2227e8fa1"
+  },
+  "artifacts": [
+    "ЛР11/PopupMenu-debug.apk",
+    "ЛР11/app/src/main/AndroidManifest.xml",
+    "ЛР11/app/src/main/java/ru/tulsu/mobileprogramming/popupmenu/MainActivity.kt",
+    "ЛР11/app/src/main/res/drawable/ic_launcher_popup.xml",
+    "ЛР11/app/src/main/res/drawable/picture_sample.xml",
+    "ЛР11/app/src/main/res/layout-land/activity_main.xml",
+    "ЛР11/app/src/main/res/layout/activity_main.xml",
+    "ЛР11/app/src/main/res/menu/popup_menu_colors.xml",
+    "ЛР11/app/src/main/res/menu/popup_menu_image.xml",
+    "ЛР11/app/src/main/res/menu/popup_menu_size.xml",
+    "ЛР11/app/src/main/res/values/colors.xml",
+    "ЛР11/app/src/main/res/values/strings.xml",
+    "ЛР11/app/src/main/res/values/themes.xml",
+    "ЛР11/check_lr11.py",
+    "ЛР11/content_text.json"
+  ],
+  "evidence": [
+    {
+      "path": "ЛР11/screenshots/result_color_menu.png",
+      "docx_sha256": "148c331e08e48ca2ffa7a9553398ea5c0d99ab118ba9ee4425183c5ffded5516"
+    },
+    {
+      "path": "ЛР11/screenshots/result_green.png",
+      "docx_sha256": "148c331e08e48ca2ffa7a9553398ea5c0d99ab118ba9ee4425183c5ffded5516"
+    },
+    {
+      "path": "ЛР11/screenshots/result_image_menu.png",
+      "docx_sha256": "148c331e08e48ca2ffa7a9553398ea5c0d99ab118ba9ee4425183c5ffded5516"
+    },
+    {
+      "path": "ЛР11/screenshots/result_main.png",
+      "docx_sha256": "148c331e08e48ca2ffa7a9553398ea5c0d99ab118ba9ee4425183c5ffded5516"
+    },
+    {
+      "path": "ЛР11/screenshots/result_rotation.png",
+      "docx_sha256": "148c331e08e48ca2ffa7a9553398ea5c0d99ab118ba9ee4425183c5ffded5516"
+    },
+    {
+      "path": "ЛР11/screenshots/result_size_large.png",
+      "docx_sha256": "148c331e08e48ca2ffa7a9553398ea5c0d99ab118ba9ee4425183c5ffded5516"
+    },
+    {
+      "path": "ЛР11/screenshots/result_size_menu.png",
+      "docx_sha256": "148c331e08e48ca2ffa7a9553398ea5c0d99ab118ba9ee4425183c5ffded5516"
+    },
+    {
+      "path": "ЛР11/screenshots/result_submenu.png",
+      "docx_sha256": "148c331e08e48ca2ffa7a9553398ea5c0d99ab118ba9ee4425183c5ffded5516"
+    },
+    {
+      "path": "ЛР11/screenshots/result_submenu_selected.png",
+      "docx_sha256": "148c331e08e48ca2ffa7a9553398ea5c0d99ab118ba9ee4425183c5ffded5516"
+    }
+  ],
+  "gate": {
+    "min_sections": 3,
+    "min_paragraphs": 2,
+    "min_text_chars": 300,
+    "min_tables": 0,
+    "min_text_pairs": 6,
+    "min_answer_chars": 200
+  },
+  "report_size": {
+    "min_pages": 2,
+    "max_pages": null
+  },
+  "report_check": {
+    "command": "py ЛР11/check_lr11.py",
+    "exit_code": 0,
+    "duration_s": 0.1
+  }
+}

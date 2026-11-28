@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Первое всплывающее меню — для изображения. Показывает все свойства пунктов:
+     значок (icon), подменю (вложенный menu), недоступность (enabled) и
+     переключатель (checkable + checked). Две группы нужны, чтобы отделить
+     обычные пункты от пункта-переключателя. Подписи вынесены в strings.xml. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <group android:id="@+id/menugroup1">
+
+        <item
+            android:id="@+id/menu1"
+            android:icon="@drawable/ic_launcher_popup"
+            android:title="@string/popup_item_1" />
+
+        <item
+            android:id="@+id/menu2"
+            android:title="@string/popup_item_2" />
+
+        <item
+            android:id="@+id/menu3"
+            android:title="@string/popup_item_3">
+            <menu>
+                <item
+                    android:id="@+id/submenu"
+                    android:title="@string/popup_submenu" />
+            </menu>
+        </item>
+    </group>
+
+    <group android:id="@+id/menugroup2">
+
+        <item
+            android:id="@+id/menu4"
+            android:checkable="true"
+            android:checked="true"
+            android:icon="@drawable/ic_launcher_popup"
+            android:title="@string/popup_item_4" />
+
+        <item
+            android:id="@+id/menu5"
+            android:enabled="false"
+            android:title="@string/popup_item_5" />
+
+        <item
+            android:id="@+id/menu6"
+            android:title="@string/popup_item_6" />
+    </group>
+</menu>

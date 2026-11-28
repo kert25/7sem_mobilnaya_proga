@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Тема со штатным ActionBar: всплывающие меню показываются поверх
+         Activity, поэтому ActionBar нужен только для заголовка приложения. -->
+    <style name="Theme.PopupMenuDemo" parent="android:style/Theme.Material.Light.DarkActionBar">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/bg_light</item>
+        <item name="android:statusBarColor">@color/action_bar</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:actionBarStyle">@style/Theme.PopupMenuDemo.ActionBar</item>
+    </style>
+
+    <style name="Theme.PopupMenuDemo.ActionBar" parent="android:style/Widget.Material.ActionBar.Solid">
+        <item name="android:background">@color/action_bar</item>
+    </style>
+</resources>

@@ -1,0 +1,303 @@
+[
+  {
+    "h": "Цель работы"
+  },
+  {
+    "p": "Изучить особенности разработки приложений с компонентом Menu: создать всплывающее меню PopupMenu, закрепить разные меню за разными компонентами экрана, освоить свойства пунктов меню (значок, подменю, недоступность, переключатель), показ значков в пунктах, обработку выбора пункта и изменение свойств компонента по выбранному пункту."
+  },
+  {
+    "h": "Задание"
+  },
+  {
+    "p": "Разработать приложение, в котором всплывающее меню открывается у трёх компонентов: изображения ImageView, кнопки Button и текста TextView. По методичке (пункты 12–25) требовалось описать меню в XML-файле res/menu, показать в нём свойства пунктов (значок icon, недоступность enabled, переключатель checkable и check, вложенное подменю), вывести меню у изображения и у кнопки двумя разными способами, а названия пунктов вынести в строковые ресурсы. Задание для самостоятельной работы (пункт 26) — создать третье всплывающее меню для изменения размера текста, обработать изменение размера в коде и закрепить это меню за компонентом textView."
+  },
+  {
+    "h": "Ход выполнения"
+  },
+  {
+    "p": "Проект создан по шаблону Empty Activity на языке Kotlin с пакетом ru.tulsu.mobileprogramming.popupmenu. Минимальная версия Android — 23, целевая — 35, сборка выполняется задачей Gradle assembleDebug модуля :lr11:app, который подключён в settings.gradle.kts и указывает на папку ЛР11/app. Приложение собрано, установлено на эмулятор LR6_Pixel_6 (Android 15, API 35, экран 1080×1920) и запущено."
+  },
+  {
+    "p": "На экране размещены три компонента, за каждым из которых закреплено своё меню. У изображения открывается меню свойств пунктов, у кнопки — меню цвета фона текста, у самого текста — меню размера шрифта. Каждому компоненту задан идентификатор: он нужен и для поиска компонента методом findViewById, и как якорь всплывающего меню — PopupMenu показывается рядом с тем компонентом, к которому прикреплён."
+  },
+  {
+    "code": "        <ImageView\n            android:id=\"@+id/imageView\"\n            android:layout_width=\"match_parent\"\n            android:layout_height=\"120dp\"\n            android:contentDescription=\"@string/caption_image\"\n            android:src=\"@drawable/picture_sample\" />\n\n        <Button\n            android:id=\"@+id/button\"\n            android:layout_width=\"match_parent\"\n            android:layout_height=\"wrap_content\"\n            android:text=\"@string/button_caption\" />\n\n        <TextView\n            android:id=\"@+id/textView\"\n            android:layout_width=\"match_parent\"\n            android:layout_height=\"wrap_content\"\n            android:background=\"@color/surface\"\n            android:padding=\"12dp\"\n            android:text=\"@string/sample_text\"\n            android:textColor=\"@color/ink\"\n            android:textSize=\"16sp\" />"
+  },
+  {
+    "p": "Первое меню описано в файле res/menu/popup_menu_image.xml (пункты 14 и 16 методички) и показывает все свойства пунктов: значок, вложенное подменю, недоступный пункт и переключатель. Пункты разделены на две группы: в первой обычные пункты и пункт с подменю, во второй — пункт-переключатель и недоступный пункт. Все заголовки взяты из строковых ресурсов res/values/strings.xml, поэтому меню можно перевести, не меняя разметку."
+  },
+  {
+    "code": "<menu xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <group android:id=\"@+id/menugroup1\">\n        <item android:id=\"@+id/menu1\"\n            android:icon=\"@drawable/ic_launcher_popup\"\n            android:title=\"@string/popup_item_1\" />\n        <item android:id=\"@+id/menu2\"\n            android:title=\"@string/popup_item_2\" />\n        <item android:id=\"@+id/menu3\"\n            android:title=\"@string/popup_item_3\">\n            <menu>\n                <item android:id=\"@+id/submenu\"\n                    android:title=\"@string/popup_submenu\" />\n            </menu>\n        </item>\n    </group>\n    <group android:id=\"@+id/menugroup2\">\n        <item android:id=\"@+id/menu4\"\n            android:checkable=\"true\"\n            android:checked=\"true\"\n            android:icon=\"@drawable/ic_launcher_popup\"\n            android:title=\"@string/popup_item_4\" />\n        <item android:id=\"@+id/menu5\"\n            android:enabled=\"false\"\n            android:title=\"@string/popup_item_5\" />\n        <item android:id=\"@+id/menu6\"\n            android:title=\"@string/popup_item_6\" />\n    </group>\n</menu>"
+  },
+  {
+    "p": "Атрибут android:icon добавляет пункту значок, вложенный элемент menu превращает пункт в подменю (в списке он помечается стрелкой), android:enabled=\"false\" делает пункт недоступным — он виден, но не реагирует на нажатие, а android:checkable=\"true\" вместе с android:checked=\"true\" показывает пункт переключателем с галочкой. Все пункты первого меню и их параметры сведены в таблице 1."
+  },
+  {
+    "table": {
+      "header": true,
+      "caption": "Пункты первого всплывающего меню (res/menu/popup_menu_image.xml)",
+      "rows": [
+        [
+          "Пункт (id)",
+          "Заголовок",
+          "Группа",
+          "Свойства в XML",
+          "Что делает при выборе"
+        ],
+        [
+          "menu1",
+          "Пункт 1 — со значком",
+          "menugroup1",
+          "android:icon",
+          "текст «Нажат пункт PopupMenu 1»"
+        ],
+        [
+          "menu2",
+          "Пункт 2 — без значка",
+          "menugroup1",
+          "—",
+          "текст «Нажат пункт PopupMenu 2»"
+        ],
+        [
+          "menu3",
+          "Пункт 3 — с подменю",
+          "menugroup1",
+          "вложенное подменю",
+          "открывает подменю"
+        ],
+        [
+          "submenu",
+          "Подменю",
+          "—",
+          "вложен в пункт 3",
+          "текст «Нажат пункт подменю»"
+        ],
+        [
+          "menu4",
+          "Пункт 4 — переключатель",
+          "menugroup2",
+          "checkable + checked + icon",
+          "ставит галочку, текст «Переключатель «Пункт 4» включён»"
+        ],
+        [
+          "menu5",
+          "Пункт 5 — недоступен",
+          "menugroup2",
+          "enabled=\"false\"",
+          "пункт неактивен"
+        ],
+        [
+          "menu6",
+          "Пункт 6 — без значка",
+          "menugroup2",
+          "—",
+          "текст «Нажат пункт PopupMenu 6»"
+        ]
+      ]
+    }
+  },
+  {
+    "p": "Всплывающее меню, в отличие от меню Activity, не привязано к ActionBar. Оно создаётся конструктором PopupMenu(this, якорь), наполняется методом inflate из XML-файла, получает обработчик выбора через setOnMenuItemClickListener и показывается методом show(). Обработчик возвращает true, если пункт обработан: тогда система закрывает меню, а ветка else передаёт неизвестный пункт дальше. В методе showImageMenu видно все четыре шага."
+  },
+  {
+    "code": "    private fun showImageMenu(anchor: View) {\n        val popupMenu = PopupMenu(this, anchor)\n        popupMenu.inflate(R.menu.popup_menu_image)\n        popupMenu.setOnMenuItemClickListener { item -> onImageMenuItem(item) }\n        popupMenu.show()\n    }\n\n    private fun onImageMenuItem(item: MenuItem): Boolean = when (item.itemId) {\n        R.id.menu1 -> setTextResult(getString(R.string.popup_clicked, 1))\n        R.id.menu2 -> setTextResult(getString(R.string.popup_clicked, 2))\n        // У пункта 3 есть вложенное меню: система сама открывает подменю,\n        // поэтому обработчик вызывается уже для его пункта.\n        R.id.submenu -> setTextResult(getString(R.string.popup_submenu_clicked))\n        R.id.menu4 -> {\n            item.isChecked = true\n            setTextResult(getString(R.string.popup_checked))\n        }\n        R.id.menu6 -> setTextResult(getString(R.string.popup_clicked, 6))\n        else -> false\n    }"
+  },
+  {
+    "p": "Второе меню (res/menu/popup_menu_colors.xml, пункты 22–24 методички) устроено иначе: у каждого пункта есть значок, а цвет значка задан атрибутами android:iconTint и android:iconTintMode=\"src_in\" поверх системного рисунка из @android:drawable (presence_video_busy, presence_video_away и presence_video_online). По умолчанию PopupMenu значки пунктов скрывает, поэтому перед показом вызывается setForceShowIcon(true) — это и есть второй способ работы со всплывающим меню, о котором говорит методичка."
+  },
+  {
+    "code": "<menu xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <item android:id=\"@+id/red\"\n        android:icon=\"@android:drawable/presence_video_busy\"\n        android:iconTint=\"#F44336\"\n        android:iconTintMode=\"src_in\"\n        android:title=\"@string/color_red\" />\n    <item android:id=\"@+id/yellow\"\n        android:icon=\"@android:drawable/presence_video_away\"\n        android:iconTint=\"#FFB300\"\n        android:iconTintMode=\"src_in\"\n        android:title=\"@string/color_yellow\" />\n    <item android:id=\"@+id/green\"\n        android:icon=\"@android:drawable/presence_video_online\"\n        android:iconTint=\"#4CAF50\"\n        android:iconTintMode=\"src_in\"\n        android:title=\"@string/color_green\" />\n</menu>"
+  },
+  {
+    "p": "Пункты второго меню и цвета, которые они применяют, приведены в таблице 2. Цвета фона взяты из класса android.graphics.Color, как в листинге методички, а цвет самого текста выбран по контрасту: на красном и зелёном фоне текст белый, на жёлтом — чёрный, иначе надпись на светлом фоне не читается."
+  },
+  {
+    "table": {
+      "header": true,
+      "caption": "Пункты меню цвета (res/menu/popup_menu_colors.xml)",
+      "rows": [
+        [
+          "Пункт (id)",
+          "Заголовок",
+          "Значок",
+          "iconTint",
+          "Цвет фона текста",
+          "Цвет текста"
+        ],
+        [
+          "red",
+          "Красный",
+          "presence_video_busy",
+          "#F44336",
+          "Color.RED (#FFFF0000)",
+          "белый"
+        ],
+        [
+          "yellow",
+          "Жёлтый",
+          "presence_video_away",
+          "#FFB300",
+          "Color.YELLOW (#FFFFFF00)",
+          "чёрный"
+        ],
+        [
+          "green",
+          "Зелёный",
+          "presence_video_online",
+          "#4CAF50",
+          "Color.GREEN (#FF00FF00)",
+          "белый"
+        ]
+      ]
+    }
+  },
+  {
+    "p": "Выбор пункта второго меню меняет фон компонента textView и выводит в нём сообщение о выбранном цвете. Фон задаётся объектом ColorDrawable: он закрашивает прямоугольник компонента без создания отдельного ресурса. Метод applyColor применяет выбранный цвет и обновляет подпись состояния под заголовком экрана."
+  },
+  {
+    "code": "    private fun onColorMenuItem(item: MenuItem): Boolean {\n        val choice = ColorChoice.entries.firstOrNull { it.menuItemId == item.itemId }\n            ?: return false\n        colorChoice = choice\n        applyColor()\n        textView.text = getString(choice.messageRes)\n        return true\n    }\n\n    private fun applyColor() {\n        val choice = colorChoice\n        if (choice == null) {\n            textView.background = ColorDrawable(getColor(R.color.surface))\n            textView.setTextColor(getColor(R.color.ink))\n        } else {\n            textView.background = ColorDrawable(choice.color)\n            textView.setTextColor(choice.textColor)\n        }\n        updateStateLabel()\n    }"
+  },
+  {
+    "p": "Третье меню — задание для самостоятельной работы (пункт 26 методички). Оно описано в отдельном файле res/menu/popup_menu_size.xml и закреплено за компонентом textView. Пункты объединены в группу с android:checkableBehavior=\"single\", поэтому показываются радиокнопками и работают как взаимоисключающий выбор: отмечен тот размер, который действует сейчас. Размеры 12, 16, 20 и 24 sp собраны в таблицу 3."
+  },
+  {
+    "code": "<menu xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <group android:id=\"@+id/group_size\"\n        android:checkableBehavior=\"single\">\n        <item android:id=\"@+id/size_small\"\n            android:title=\"@string/size_small\" />\n        <item android:id=\"@+id/size_normal\"\n            android:title=\"@string/size_normal\" />\n        <item android:id=\"@+id/size_large\"\n            android:title=\"@string/size_large\" />\n        <item android:id=\"@+id/size_xlarge\"\n            android:title=\"@string/size_xlarge\" />\n    </group>\n</menu>"
+  },
+  {
+    "table": {
+      "header": true,
+      "caption": "Пункты меню размера шрифта (res/menu/popup_menu_size.xml)",
+      "rows": [
+        [
+          "Пункт (id)",
+          "Заголовок",
+          "Размер, sp",
+          "Отметка в меню"
+        ],
+        [
+          "size_small",
+          "Мелкий — 12 sp",
+          "12",
+          "радиокнопка"
+        ],
+        [
+          "size_normal",
+          "Обычный — 16 sp",
+          "16",
+          "радиокнопка"
+        ],
+        [
+          "size_large",
+          "Крупный — 20 sp",
+          "20",
+          "радиокнопка"
+        ],
+        [
+          "size_xlarge",
+          "Очень крупный — 24 sp",
+          "24",
+          "радиокнопка"
+        ]
+      ]
+    }
+  },
+  {
+    "p": "Размеры шрифта описаны перечислением TextSize: в каждом элементе собраны величина в sp и идентификатор соответствующего пункта меню. Перед показом меню пункт с текущим размером отмечается вручную — состояние группы меню само не обновляется, а метод применяет новый размер к тексту и обновляет подпись состояния."
+  },
+  {
+    "code": "    private fun showSizeMenu(anchor: View) {\n        val popupMenu = PopupMenu(this, anchor)\n        popupMenu.inflate(R.menu.popup_menu_size)\n        popupMenu.setOnMenuItemClickListener { item -> onSizeMenuItem(item) }\n        popupMenu.menu.findItem(currentTextSize().menuItemId)?.isChecked = true\n        popupMenu.show()\n    }\n\n    private fun onSizeMenuItem(item: MenuItem): Boolean {\n        val size = TextSize.entries.firstOrNull { it.menuItemId == item.itemId }\n            ?: return false\n        textSizeSp = size.sp\n        applyTextSize()\n        Toast.makeText(this, getString(R.string.size_changed, \"$textSizeSp sp\"),\n            Toast.LENGTH_SHORT).show()\n        return true\n    }\n\n    private enum class TextSize(val sp: Int, val menuItemId: Int) {\n        SMALL(12, R.id.size_small),\n        NORMAL(16, R.id.size_normal),\n        LARGE(20, R.id.size_large),\n        XLARGE(24, R.id.size_xlarge),\n    }"
+  },
+  {
+    "p": "Выбранный цвет, размер и текст сохраняются в методе onSaveInstanceState и восстанавливаются в onCreate: при повороте экрана Activity уничтожается и создаётся заново, и без сохранения состояния экран вернулся бы к исходному виду. Для альбомной ориентации добавлена отдельная разметка res/layout-land/activity_main.xml: изображение с кнопкой стоят в левой колонке, текст — в правой, иначе при высоте экрана около 330 dp три компонента не помещаются по вертикали."
+  },
+  {
+    "code": "    override fun onSaveInstanceState(outState: Bundle) {\n        super.onSaveInstanceState(outState)\n        outState.putInt(KEY_TEXT_SIZE, textSizeSp)\n        outState.putString(KEY_COLOR, colorChoice?.name)\n        // Текст меняется при выборе пунктов, поэтому его тоже сохраняем:\n        // иначе после поворота вернулся бы текст из разметки.\n        outState.putString(KEY_TEXT, textView.text.toString())\n    }"
+  },
+  {
+    "p": "Отдельного упоминания требует разметка корневого контейнера. Начиная с Android 15 приложение с targetSdk 35 выводится на весь экран (edge-to-edge), и ActionBar ложится поверх содержимого. Корневой LinearLayout объявлен с fitsSystemWindows=\"true\": он получает отступы системных панелей и ActionBar, но применяет их вместо собственных padding-атрибутов. Поэтому все поля оформления заданы внутреннему контейнеру contentColumn — так отступы не затираются, и содержимое не уезжает под панель заголовка."
+  },
+  {
+    "pb": true
+  },
+  {
+    "h": "Результат выполнения"
+  },
+  {
+    "img": "screenshots/result_main.png",
+    "width_cm": 12,
+    "caption": "Главный экран: изображение, кнопка и текст, под заголовком — текущее состояние"
+  },
+  {
+    "p": "После установки и запуска приложение показывает экран с тремя компонентами: у кнопки и текста есть подписи, а внизу — общая подсказка о том, что меню открывается нажатием на компонент. Под заголовком выводится состояние: «Фон: не выбран · Размер: 16 sp». В ActionBar находится только название приложения — всплывающие меню к панели не привязаны и открываются нажатием на сам компонент."
+  },
+  {
+    "img": "screenshots/result_image_menu.png",
+    "width_cm": 12,
+    "caption": "Первое меню открыто у изображения: шесть пунктов, у четвёртого галочка, пятый недоступен, у третьего стрелка подменю"
+  },
+  {
+    "p": "Нажатие на изображение открывает первое меню рядом с ним: шесть пунктов не помещаются под картинкой, поэтому меню перекрывает её нижнюю часть. В нём шесть пунктов двух групп: пункт 4 показан с галочкой, потому что объявлен с checkable и checked, пункт 5 выделен серым и не реагирует на нажатие (enabled=\"false\"), а справа у пункта 3 нарисована стрелка — у него есть вложенное меню. Значки, объявленные у пунктов 1 и 4, здесь не видны: PopupMenu скрывает их, пока не вызван setForceShowIcon."
+  },
+  {
+    "img": "screenshots/result_submenu.png",
+    "width_cm": 12,
+    "caption": "Выбор пункта 3 открыл вложенное подменю с единственным пунктом «Подменю»"
+  },
+  {
+    "p": "Нажатие на пункт 3 не закрывает меню и не вызывает обработчик: система открывает вложенное подменю отдельным всплывающим окном, где заголовком показан сам пункт 3, а под ним — пункт «Подменю». Так работает подменю, объявленное вложенным элементом menu внутри пункта."
+  },
+  {
+    "img": "screenshots/result_submenu_selected.png",
+    "width_cm": 12,
+    "caption": "Пункт подменю выбран: в тексте появилось сообщение «Нажат пункт подменю»"
+  },
+  {
+    "p": "Выбор пункта «Подменю» закрывает оба окна и передаёт управление обработчику: в компоненте textView появляется сообщение «Нажат пункт подменю». Это подтверждает, что обработчик получает идентификатор пункта вложенного меню, а не родительского пункта 3."
+  },
+  {
+    "img": "screenshots/result_color_menu.png",
+    "width_cm": 12,
+    "caption": "Второе меню открыто у кнопки: три пункта со значками красного, жёлтого и зелёного цвета"
+  },
+  {
+    "p": "Нажатие на кнопку открывает второе меню, прикреплённое к кнопке. В отличие от первого меню здесь у каждого пункта виден значок: после setForceShowIcon(true) PopupMenu показывает рисунки @android:drawable/presence_video_*, перекрашенные атрибутом iconTint в цвета #F44336, #FFB300 и #4CAF50. Это второй способ работы со всплывающим меню, который требует явного разрешения значков."
+  },
+  {
+    "img": "screenshots/result_green.png",
+    "width_cm": 12,
+    "caption": "Выбран пункт «Зелёный»: фон текста закрашен, сообщение «Вы выбрали зелёный цвет» написано белым"
+  },
+  {
+    "p": "Выбор пункта «Зелёный» закрашивает прямоугольник текста зелёным и выводит в нём сообщение «Вы выбрали зелёный цвет». Цвет текста при этом меняется на белый, чтобы надпись читалась на насыщенном фоне, а подпись под заголовком показывает «Фон: Зелёный · Размер: 16 sp». Фон задан объектом ColorDrawable прямо в коде, без отдельного ресурса."
+  },
+  {
+    "img": "screenshots/result_size_menu.png",
+    "width_cm": 12,
+    "caption": "Третье меню открыто у текста: четыре размера шрифта радиокнопками, отмечен действующий размер 16 sp"
+  },
+  {
+    "p": "Нажатие на сам текст открывает третье меню — задание для самостоятельной работы. Меню закреплено за компонентом textView и появляется рядом с ним, выше компонента. Пункты показаны радиокнопками благодаря группе с checkableBehavior=\"single\", и отмечен тот размер, который действует сейчас, — 16 sp. Отметка выставляется в коде перед показом меню методом findItem(...).isChecked = true."
+  },
+  {
+    "img": "screenshots/result_size_large.png",
+    "width_cm": 12,
+    "caption": "Выбран размер 20 sp: шрифт текста увеличился, всплывающее сообщение подтверждает новое значение"
+  },
+  {
+    "p": "Выбор пункта «Крупный — 20 sp» увеличивает шрифт текста: сообщение стало заметно крупнее, подпись состояния показывает «Фон: Зелёный · Размер: 20 sp», а всплывающее сообщение Toast подтверждает значение «Размер текста: 20 sp». При следующем открытии меню радиокнопка стоит уже на пункте 20 sp."
+  },
+  {
+    "img": "screenshots/result_rotation.png",
+    "width_cm": 16,
+    "caption": "Альбомная ориентация: другая разметка, цвет, размер и текст сохранились после поворота"
+  },
+  {
+    "p": "После поворота эмулятора в альбомную ориентацию применилась разметка res/layout-land/activity_main.xml: изображение с кнопкой встали в левую колонку, текст — в правую, и все три компонента остались на экране. Выбранные цвет, размер шрифта и текст сохранились: фон зелёный, шрифт 20 sp, надпись «Вы выбрали зелёный цвет» на месте. При повороте Activity было уничтожено и создано заново, поэтому значения восстановлены из onSaveInstanceState."
+  },
+  {
+    "h": "Вывод"
+  },
+  {
+    "p": "В ходе работы изучена разработка приложений с компонентом Menu на примере всплывающего меню PopupMenu. Создано приложение, в котором три компонента — ImageView, Button и TextView — открывают каждый своё меню, описанное в отдельных XML-файлах папки res/menu. Освоены создание меню конструктором PopupMenu(this, якорь), наполнение методом inflate, обработка выбора через setOnMenuItemClickListener и показ методом show, а также свойства пунктов: значок, вложенное подменю, недоступность и переключатель. Показано, что PopupMenu по умолчанию скрывает значки пунктов и что для их показа нужен вызов setForceShowIcon(true). В самостоятельной работе создано третье меню размера шрифта с группой checkableBehavior=\"single\": пункты работают как радиокнопки, текущий размер отмечается в коде, а выбор пункта меняет размер текста и подтверждается всплывающим сообщением. Выбранное оформление и текст сохраняются при повороте экрана, для альбомной ориентации подготовлена отдельная разметка."
+  }
+]

@@ -1,8 +1,8 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
-    # 1..3 — консольные лабораторные, 4..9 — Android-приложения.
+    # 1..3 — консольные лабораторные, 4..10 — Android-приложения.
     [Parameter(Mandatory = $true)]
-    [ValidateSet('1', '2', '3', '4', '5', '6', '7', '8', '9')]
+    [ValidateSet('1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11')]
     [string]$Lab,
     # Для ЛР1–ЛР3: запустить дополнительное задание вместо основного.
     [switch]$Additional,
@@ -27,6 +27,8 @@ $packages = @{
     '7' = 'ru.tulsu.mobileprogramming.fontsize'
     '8' = 'ru.tulsu.mobileprogramming.guessnumber'
     '9' = 'ru.tulsu.mobileprogramming.notepad'
+    '10' = 'ru.tulsu.mobileprogramming.menudemo'
+    '11' = 'ru.tulsu.mobileprogramming.popupmenu'
 }
 
 Push-Location $root

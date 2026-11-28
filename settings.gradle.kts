@@ -35,7 +35,7 @@ listOf("1", "2", "3").forEach { number ->
     }
 }
 
-// ЛР4–ЛР9 — Android-приложения. Модуль :lrN:app указывает прямо на папку app
+// ЛР4–ЛР10 — Android-приложения. Модуль :lrN:app указывает прямо на папку app
 // внутри папки лабораторной, поэтому исходники, ресурсы и отчёты остаются
 // на своих местах.
 mapOf(
@@ -45,6 +45,8 @@ mapOf(
     "7" to "ЛР7",
     "8" to "ЛР8",
     "9" to "ЛР9",
+    "10" to "ЛР10",
+    "11" to "ЛР11",
 ).forEach { (number, labDir) ->
     include(":lr$number")
     project(":lr$number").projectDir = file(labDir)
