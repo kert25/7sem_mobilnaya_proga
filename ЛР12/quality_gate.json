@@ -1,0 +1,90 @@
+{
+  "schema_version": 4,
+  "lab": 12,
+  "report_number": 12,
+  "status": "passed",
+  "checked_at": "2026-11-29T12:44:07Z",
+  "checks": [
+    "content_references",
+    "artifacts",
+    "report_docx",
+    "report_pdf",
+    "text_docx",
+    "report_structure",
+    "execution_evidence",
+    "evidence_binding"
+  ],
+  "warnings": [],
+  "files": [
+    "ЛР12/Отчет_ЛР12.docx",
+    "ЛР12/Отчет_ЛР12.pdf",
+    "ЛР12/text.docx"
+  ],
+  "sha256": {
+    "_context.json": "18e6f0c6c5780c54a0ffb87ef5dc303125a8e5aea342377c91e8576eb3739142",
+    "ЛР12/content.json": "ebf54ea777fad34a9435131d852c342941d2301f0b555d05197917bff5b9484f",
+    "ЛР12/screenshots/result_final.png": "66085ac538ab448826974fd52954d18306914a27f6eb8e7bf32b38e3100ecd3c",
+    "ЛР12/screenshots/result_middle.png": "278e1338f9faaa1970e965927694cbc4676e6c7cb28138e0e387593fb032acf6",
+    "ЛР12/screenshots/result_start.png": "38c1f357f40a31278227479a2cbb03836d683dff385dd2247a92a9a98193d15a",
+    "ЛР12/text.docx": "60e7a522087ded3313fb9c810acdd1cdd1ad11d6cff2357cca7a7df1c37bc389",
+    "ЛР12/Отчет_ЛР12.docx": "13fc0baed7553bc26e388935e2e1fa40e452aeca6efebcce6149ef58f6d3c18f",
+    "ЛР12/Отчет_ЛР12.pdf": "35ac8262636d776f58dc46ad49e4ab87fe6d57fdeb887b90b9c67284f9d4c636"
+  },
+  "artifacts": [
+    "ЛР12/Animation-debug.apk",
+    "ЛР12/app/build.gradle.kts",
+    "ЛР12/app/src/main/AndroidManifest.xml",
+    "ЛР12/app/src/main/java/ru/tulsu/mobileprogramming/animation/MainActivity.kt",
+    "ЛР12/app/src/main/res/anim/bird_flight.xml",
+    "ЛР12/app/src/main/res/anim/cloud_drift.xml",
+    "ЛР12/app/src/main/res/anim/hour_turn.xml",
+    "ЛР12/app/src/main/res/anim/minute_turn.xml",
+    "ЛР12/app/src/main/res/anim/sun_rise.xml",
+    "ЛР12/app/src/main/res/drawable/bird.xml",
+    "ЛР12/app/src/main/res/drawable/clock.xml",
+    "ЛР12/app/src/main/res/drawable/cloud.xml",
+    "ЛР12/app/src/main/res/drawable/grass.xml",
+    "ЛР12/app/src/main/res/drawable/hour_hand.xml",
+    "ЛР12/app/src/main/res/drawable/ic_launcher_animation.xml",
+    "ЛР12/app/src/main/res/drawable/sky.xml",
+    "ЛР12/app/src/main/res/drawable/status_panel.xml",
+    "ЛР12/app/src/main/res/drawable/sun.xml",
+    "ЛР12/app/src/main/res/layout/activity_main.xml",
+    "ЛР12/app/src/main/res/values/colors.xml",
+    "ЛР12/app/src/main/res/values/strings.xml",
+    "ЛР12/app/src/main/res/values/themes.xml",
+    "ЛР12/check_lr12.py",
+    "ЛР12/content_text.json"
+  ],
+  "evidence": [
+    {
+      "path": "ЛР12/screenshots/result_final.png",
+      "docx_sha256": "13fc0baed7553bc26e388935e2e1fa40e452aeca6efebcce6149ef58f6d3c18f"
+    },
+    {
+      "path": "ЛР12/screenshots/result_middle.png",
+      "docx_sha256": "13fc0baed7553bc26e388935e2e1fa40e452aeca6efebcce6149ef58f6d3c18f"
+    },
+    {
+      "path": "ЛР12/screenshots/result_start.png",
+      "docx_sha256": "13fc0baed7553bc26e388935e2e1fa40e452aeca6efebcce6149ef58f6d3c18f"
+    }
+  ],
+  "gate": {
+    "min_sections": 3,
+    "min_paragraphs": 2,
+    "min_text_chars": 300,
+    "min_tables": 0,
+    "min_text_pairs": 6,
+    "min_answer_chars": 200
+  },
+  "report_size": {
+    "min_pages": 2,
+    "max_pages": 15
+  },
+  "report_check": {
+    "command": "py ЛР12/check_lr12.py",
+    "exit_code": 0,
+    "duration_s": 0.2
+  }
+}

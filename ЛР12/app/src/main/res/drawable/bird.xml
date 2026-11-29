@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Птица: две дуги, нарисованные линией с закруглённым концом. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="24dp"
+    android:viewportWidth="48"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4,17 C11,6 17,6 23,14 C29,6 35,6 44,17"
+        android:strokeColor="#263238"
+        android:strokeLineCap="round"
+        android:strokeWidth="4" />
+</vector>

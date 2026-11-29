@@ -47,6 +47,7 @@ mapOf(
     "9" to "ЛР9",
     "10" to "ЛР10",
     "11" to "ЛР11",
+    "12" to "ЛР12",
 ).forEach { (number, labDir) ->
     include(":lr$number")
     project(":lr$number").projectDir = file(labDir)

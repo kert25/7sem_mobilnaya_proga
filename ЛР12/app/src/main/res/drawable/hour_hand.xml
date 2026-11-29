@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Часовая стрелка: прозрачный круг того же размера, что и циферблат,
+     плюс короткая стрелка от центра. Круг нужен, чтобы оба изображения
+     совпадали по границам и вращались вокруг одного центра; на экране он
+     не виден. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path
+        android:fillColor="#00FFFFFF"
+        android:pathData="M60,6 A54,54 0 1,1 60,114 A54,54 0 1,1 60,6 Z" />
+    <path
+        android:pathData="M60,60 L60,28"
+        android:strokeColor="#263238"
+        android:strokeLineCap="round"
+        android:strokeWidth="9" />
+</vector>

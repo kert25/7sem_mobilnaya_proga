@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Облако: силуэт из дуг Безье. Файл векторного изображения описывает
+     фигуру в системе координат 128×64, поэтому на экране она масштабируется
+     без потери качества. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="128dp"
+    android:height="64dp"
+    android:viewportWidth="128"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#F7FBFF"
+        android:pathData="M30,52 C16,52 8,44 8,34 C8,24 16,17 26,17 C30,7 40,2 51,2 C65,2 77,11 80,24 C85,20 91,18 97,18 C112,18 122,29 122,41 C122,48 118,52 112,52 Z" />
+</vector>

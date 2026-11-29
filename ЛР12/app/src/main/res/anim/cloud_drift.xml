@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Движение облака: только по горизонтали. Начальное смещение отрицательное,
+     поэтому облако въезжает из-за левого края экрана. Линейный интерполятор
+     даёт равномерную скорость — по небу облако плывёт без ускорения. -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="10000"
+    android:fillAfter="true"
+    android:fromXDelta="-30%p"
+    android:interpolator="@android:anim/linear_interpolator"
+    android:toXDelta="52%p" />

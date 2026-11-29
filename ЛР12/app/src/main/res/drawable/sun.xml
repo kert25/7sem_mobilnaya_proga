@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Солнце: овал с радиальным градиентом — светлый центр, насыщенный край. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:centerColor="#FFD54F"
+        android:endColor="#FFB300"
+        android:gradientRadius="40dp"
+        android:startColor="#FFF9C4"
+        android:type="radial" />
+</shape>

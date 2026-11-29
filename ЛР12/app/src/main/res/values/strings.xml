@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Восход</string>
+    <string name="title_bar">Анимация: восход</string>
+
+    <!-- Подписи для специальных возможностей: у каждого изображения сцены
+         есть contentDescription, иначе экранный диктор прочитает «изображение». -->
+    <string name="caption_sky">Небо</string>
+    <string name="caption_grass">Трава</string>
+    <string name="caption_sun">Солнце</string>
+    <string name="caption_cloud">Облако</string>
+    <string name="caption_bird">Птица</string>
+    <string name="caption_clock">Часы с минутной стрелкой</string>
+    <string name="caption_hour_hand">Часовая стрелка</string>
+
+    <string name="status_running">Анимация запущена</string>
+    <string name="status_finished">Анимация завершена: 8:00</string>
+    <string name="replay">Ещё раз</string>
+</resources>

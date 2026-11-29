@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Восход солнца: три анимации выполняются одновременно.
+     scale — увеличение от 0,45 до 1,6 размера вокруг центра объекта;
+     translate — подъём по вертикали на 38 % высоты родителя (суффикс "p"
+     означает, что проценты считаются от размеров родителя, а не от самого
+     объекта); alpha — появление из полной прозрачности.
+
+     Порядок элементов в наборе важен. Набор перемножает матрицы дочерних
+     анимаций, и каждый следующий элемент применяется к результату
+     предыдущего. Если translate поставить раньше scale, то увеличение
+     масштабирует уже выполненное перемещение: солнце уезжает вверх в 1,6
+     раза дальше заданного и уходит за верхний край экрана. Поэтому сначала
+     идёт scale, а перемещение — после него.
+
+     fillAfter и fillEnabled стоят не только на всём наборе, но и на каждой
+     анимации внутри него. Без этого конечное состояние не сохраняется:
+     AnimationSet возвращает дочерним анимациям их начальные значения, и
+     после завершения солнце снова становится прозрачным, то есть исчезает
+     с экрана. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="10000"
+    android:fillAfter="true"
+    android:fillEnabled="true"
+    android:interpolator="@android:anim/accelerate_decelerate_interpolator">
+
+    <scale
+        android:duration="10000"
+        android:fillAfter="true"
+        android:fillEnabled="true"
+        android:fromXScale="0.45"
+        android:fromYScale="0.45"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:toXScale="1.6"
+        android:toYScale="1.6" />
+
+    <translate
+        android:duration="10000"
+        android:fillAfter="true"
+        android:fillEnabled="true"
+        android:fromYDelta="0%p"
+        android:toYDelta="-38%p" />
+
+    <alpha
+        android:duration="10000"
+        android:fillAfter="true"
+        android:fillEnabled="true"
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0" />
+</set>

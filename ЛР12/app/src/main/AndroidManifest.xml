@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher_animation"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_launcher_animation"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AnimationDemo">
+        <!-- Одно Activity. Пять объектов сцены анимируются в MainActivity.kt
+             анимациями из res/anim: солнце поднимается, облако плывёт вправо,
+             птица летит по диагонали, стрелки часов поворачиваются. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/title_bar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
